@@ -1,0 +1,54 @@
+# @NAME@
+
+此仓按版本使用 FactorLab @VERSION@。样例在本地生成四只虚构证券的 60 个交易日，不连接行情源。研究、选模和回放结果不代表真实收益。
+
+## 第一次运行
+
+使用 factorlab-init 完成初始化后，推荐在项目根目录运行 `./start.sh` 一键启动同源 Studio：后台 API 与 Web 共用同一个 localhost 地址。
+
+    ./start.sh
+    ./start.sh --port 8140
+
+`./start.sh` 使用项目自己的 `.venv/bin/python -I -m factorlab studio` 启动，并按脚本所在目录定位项目根，所以可以从任意 cwd 用绝对或相对路径启动（项目路径含空格或中文也可以）。它只接受 `--port N` 或 `--port=N` 一种参数，端口必须是 1 到 65535 的十进制整数（默认 8131），`--project` 等其它参数会被拒绝。启动后打开终端打印的 http://127.0.0.1:8131/studio/（指定端口时以打印地址为准），按 Ctrl+C 停止。脚本不会修改 `FACTORLAB_ENABLE_MODEL_CALLS`，不会自动安装依赖，也不会自动执行 `factorlab run`。缺少 `.venv` 或运行依赖时，按“新环境恢复”重建项目环境。
+
+也可以直接使用项目环境中的 CLI 命令：
+
+    .venv/bin/factorlab check
+    .venv/bin/factorlab run
+    .venv/bin/factorlab verify
+    .venv/bin/factorlab studio
+
+`.venv/bin/factorlab studio` 默认使用 8131 端口，可用 `--port` 指定。可用 `.venv/bin/python -m unittest discover -s tests` 运行样例回归。仅用 factorlab init 创建的骨架需先安装下述依赖。
+
+### 模型调用开关
+
+普通业务项目默认允许模型调用，无需设置 `FACTORLAB_ENABLE_MODEL_CALLS=1`；打开页面和配置不会发起调用，仍需在界面中明确授权当轮发送、保存或启动。需要显式关闭时设置 `FACTORLAB_ENABLE_MODEL_CALLS=0`（显式 `1` 兼容开启；空字符串或其他非 `1` 值同样按关闭处理），例如：
+
+    FACTORLAB_ENABLE_MODEL_CALLS=0 ./start.sh
+
+内置演示项目始终禁止真实模型调用，即使设置 `FACTORLAB_ENABLE_MODEL_CALLS=1` 也不会放行。`./start.sh` 不会设置、改写或删除该变量，会将其原样透传给 Studio。
+
+## 如何换成自己的研究
+
+1. 修改 production/prices.py 中的来源与校准规则。确保开盘、收盘、披露和可知时刻有明确时区，缺失保留为空。
+2. 在 factors/、models/、strategies/ 编写插件并在 factorlab.toml 注册 id、version 和 module。模块文件通过 build() 返回声明对象。search 只列出愿意在 Studio 中公开的候选参数，类型与插件默认值一致，选项中包含默认值。同步调整 configs/research.toml 中的特征、信号和窗口。示例回归只接受一个特征。
+3. 调整 configs/replay.toml 中的交易成本、资金与基准。策略只负责目标权重，成交与绩效由框架计算。
+4. 重跑 check 和 run。新输入产生新版本。用 verify --run 加运行编号核对旧版本。业务发布保存在 artifacts/runs/ 下，当前版本由 artifacts/current.json 选择。Studio 任务和模拟账户在 artifacts/state/ 下。备份时先停止服务，保留完整的运行目录、current.json 和需要续跑的私有状态。
+
+## 新环境恢复
+
+使用可信渠道取回同版本 wheel 并核对发布摘要。将它放在本地忽略的 .factorlab/ 下，按以下步骤从锁定依赖重建环境。已有 .venv 时请先确认使用的是本项目环境。业务依赖变动要同步更新锁。密钥、原始输入和运行产物均不进入 Git。
+
+先验证 wheel。使用 Skill 建仓的项目有 framework-wheel.sha256。仅用 init 生成的骨架需从可信渠道另取摘要文件，将它放在项目根目录并命名为 framework-wheel.sha256。
+
+    (cd .factorlab && shasum -a 256 -c ../framework-wheel.sha256)
+
+只有摘要一致才继续。已有环境时不要覆盖。新项目选择可用的 Python 3.11+ 解释器。历史运行使用 receipt.json 中 environment 记录的原 Python 完整版本、依赖版本及框架构建。下面的 3.12 仅为示例。
+
+    uv venv --python 3.12 .venv
+    uv pip install --python .venv/bin/python --no-build --require-hashes -r requirements.lock
+    uv pip install --python .venv/bin/python --no-build --no-deps .factorlab/factorlab_framework-@VERSION@-py3-none-any.whl
+    uv pip check --python .venv/bin/python
+    .venv/bin/factorlab check
+
+升级前保存原来的锁、wheel 和环境。不要用初始化命令覆盖现有项目。模型状态仅使用 JSON。历史版本需用创建时的框架核对。

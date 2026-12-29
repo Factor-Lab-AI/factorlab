@@ -1,0 +1,10 @@
+# Trading session offsets, not calendar days. Leave a settlement tail after end.
+warmup = 5
+search_start = 28
+search_end = 40
+decision_start = 41
+decision_end = 55
+horizon = 1
+seed = 7
+features = ["factor:drift"]
+signal = "model:trend_score"

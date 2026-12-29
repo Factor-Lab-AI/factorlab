@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "id": "FL-STANDALONE-TDD-001",
+      "baseline": "var/qa/review/v1/frozen.sha256",
+      "baseline_sha256": "511a40f927893e7f8926a41a0dd43b1768495d511af6ea0c19f14597093f9bb8",
+      "evidence": "var/qa/review/v1/delivery.sha256",
+      "evidence_sha256": "803c7ed7daa2fc10f6cb07c18321c32d74fdb2dda595f8953fab8c0a9e4582dc",
+      "source": "var/qa/review/technical-v1.md",
+      "scopes": {
+        "skill": {
+          "scope": "初版建仓脚本校验前无写入、安装和首验失败回滚、重跑拒绝覆盖。",
+          "finding": "skill/red 的失败停在脚本存在性检查，仅提供入口未实现的证据。",
+          "original": "var/qa/tdd/skill/red/run.log"
+        },
+        "trials": {
+          "scope": "初版 Studio 恢复研究试验时精确匹配发布路径、版本键和摘要。",
+          "finding": "scope/green 至 scope/refactor 增加校验，缺少同期命中这些情形的目标失败记录。",
+          "original": "var/qa/tdd/scope/refactor/snapshot.sha256"
+        }
+      },
+      "status": "pending_owner",
+      "decision": null,
+      "delivery": "FAIL"
+    }
+  ]
+}

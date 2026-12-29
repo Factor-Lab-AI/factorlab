@@ -1,0 +1,10 @@
+# Trading-session offsets. Keep room for entry and exit after decision_end.
+warmup = 5
+search_start = 28
+search_end = 40
+decision_start = 41
+decision_end = 55
+horizon = 1
+seed = 7
+features = ["factor:intraday_return"]
+signal = "model:return_score"

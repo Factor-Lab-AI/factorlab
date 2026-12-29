@@ -1,0 +1,5 @@
+[[factors]]
+id = "intraday_return"
+version = "1.0"
+module = "intraday_return"
+search = { scale = [1, 2] }

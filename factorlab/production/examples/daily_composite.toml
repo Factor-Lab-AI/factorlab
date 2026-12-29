@@ -1,0 +1,71 @@
+# Synthetic daily composite sample (4 securities, ~100 sessions, post-close revisions).
+# Sources are supplied at runtime: prices_snapshot / membership_snapshot / filings_snapshot.
+[product]
+name = "us_equity_daily_composite"
+version = "2026.12-r1"
+start = "2025-01-01"
+end_excl = "2026-06-01"
+timezone = "America/New_York"
+calendar = "XNYS"
+market = "US"
+id_space = "demo.sid.v1"
+universe = "DEMO"
+refresh = "session_close+4h"
+revision_lookback_sessions = 10
+quality_policy = "daily_v1"
+capabilities = ["daily_close", "pit_membership", "reports_event"]
+
+[product.calibration]
+min_valid_rows = 1
+max_quarantine_ratio = 0.05
+max_missing_ratio = 0.05
+
+[[tables]]
+name = "bars"
+source = "prices_snapshot"
+frequency = "1d"
+key = ["sid", "bar_end", "available_at"]
+mapping = { close = "close_unadjusted", open = "open_unadjusted", volume = "volume_raw" }
+role = "market_bar"
+grain = "security_time"
+expected_symbols = ["DEMO_A", "DEMO_B", "DEMO_C", "DEMO_D"]
+expected_sessions = ["2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-12", "2026-01-13", "2026-01-14", "2026-01-15", "2026-01-16", "2026-01-19", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23", "2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06", "2026-02-09", "2026-02-10", "2026-02-11", "2026-02-12", "2026-02-13", "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-23", "2026-02-24", "2026-02-25", "2026-02-26", "2026-02-27", "2026-03-02", "2026-03-03", "2026-03-04", "2026-03-05", "2026-03-06", "2026-03-09", "2026-03-10", "2026-03-11", "2026-03-12", "2026-03-13", "2026-03-16", "2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20", "2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-30", "2026-03-31", "2026-04-01", "2026-04-02", "2026-04-03", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-01", "2026-05-04", "2026-05-05", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-11", "2026-05-12", "2026-05-13", "2026-05-14", "2026-05-15", "2026-05-18", "2026-05-19", "2026-05-20", "2026-05-21", "2026-05-22"]
+
+[tables.columns]
+sid = "text"
+bar_end = { type = "instant", semantic = "bar_end" }
+available_at = { type = "instant", semantic = "first_usable" }
+close = { type = "float64", nullable = true, semantic = "close", unit = "USD/share", basis = "raw", min = 0 }
+open = { type = "float64", nullable = true, semantic = "open", unit = "USD/share", basis = "raw", min = 0 }
+volume = { type = "float64", nullable = true, semantic = "volume", unit = "shares", basis = "raw", min = 0 }
+
+[tables.clock]
+event = "bar_end"
+known = "available_at"
+rule = "source_timestamp"
+
+[[tables]]
+name = "membership"
+source = "membership_snapshot"
+frequency = "event"
+key = ["sid", "start", "available_at"]
+role = "membership"
+grain = "security_interval"
+
+[tables.columns]
+sid = "text"
+start = { type = "instant", semantic = "start" }
+end_excl = { type = "instant", nullable = true, semantic = "end_excl" }
+available_at = { type = "instant", semantic = "first_usable" }
+
+[tables.clock]
+event = "start"
+known = "available_at"
+rule = "source_timestamp"
+
+[[tables]]
+name = "reports"
+source = "filings_snapshot"
+frequency = "event"
+key = ["sid", "period_end", "available_at"]
+columns = ["sid", "period_end", "available_at", "net_profit"]

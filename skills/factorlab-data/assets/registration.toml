@@ -1,0 +1,4 @@
+[source]
+id = "sample_prices"
+version = "1.0"
+module = "sample_prices"

@@ -1,0 +1,4 @@
+[source]
+id = "csv_daily"
+version = "1.0"
+module = "csv_daily"

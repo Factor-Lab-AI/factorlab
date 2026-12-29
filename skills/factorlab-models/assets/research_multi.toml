@@ -1,0 +1,10 @@
+# Both registered factors are required. Offsets count trading sessions.
+warmup = 20
+search_start = 32
+search_end = 42
+decision_start = 43
+decision_end = 55
+horizon = 1
+seed = 7
+features = ["factor:intraday_return", "factor:momentum"]
+signal = "model:return_score"

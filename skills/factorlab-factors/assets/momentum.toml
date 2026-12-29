@@ -1,0 +1,5 @@
+[[factors]]
+id = "momentum"
+version = "1.0"
+module = "momentum"
+search = { lookback = [20, 5, 10] }

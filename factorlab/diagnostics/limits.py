@@ -1,0 +1,13 @@
+"""Fixed limits for the diagnostics log store."""
+
+from __future__ import annotations
+
+MAX_TOTAL_BYTES = 100_000_000
+RETENTION_SECONDS = 7 * 86400
+MAX_SEGMENT_BYTES = 5_000_000
+MAX_LINE_BYTES = 16_384
+SCAN_BYTE_LIMIT = 24_000_000
+QUERY_SECONDS = 2.5
+MAX_OFFSET = 10_000
+TRACE_EVENT_LIMIT = 200
+MAX_DIR_ENTRIES = 8192

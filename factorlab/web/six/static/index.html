@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FactorLab 本地管理台 · 六层研究与模拟</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">FL</span>
+        <div>
+          <h1>FactorLab</h1>
+          <p class="brand-sub">本地管理台 · 六层研究与模拟</p>
+        </div>
+      </div>
+      <p class="scope-badge">本机模拟 · 只读浏览与受限命令</p>
+      <nav id="nav-workspaces" class="nav-list" aria-label="工作区导航">
+        <button type="button" class="nav-item is-active" data-workspace="data" aria-current="page">
+          <span>数据</span><span class="nav-count" data-count="data">0</span>
+        </button>
+        <button type="button" class="nav-item" data-workspace="factor">
+          <span>因子</span><span class="nav-count" data-count="factor">0</span>
+        </button>
+        <button type="button" class="nav-item" data-workspace="model">
+          <span>模型</span><span class="nav-count" data-count="model">0</span>
+        </button>
+        <button type="button" class="nav-item" data-workspace="strategy">
+          <span>策略</span><span class="nav-count" data-count="strategy">0</span>
+        </button>
+        <button type="button" class="nav-item" data-workspace="simulation">
+          <span>模拟</span><span class="nav-count" data-count="simulation">0</span>
+        </button>
+        <button type="button" class="nav-item" data-workspace="trace">
+          <span>任务与追溯</span><span class="nav-count" data-count="trace">0</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <button type="button" id="refresh-all" class="btn btn-ghost btn-small">刷新数据</button>
+        <p class="foot-note">仅监听本机回环地址；所有状态变更使用本地会话、同源校验、CSRF 令牌与幂等键。</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">LOCAL SIX-LAYER ADMIN</p>
+          <h2 id="page-title">数据</h2>
+          <p id="page-subtitle" class="muted">浏览已发布数据版本、表结构与公开样本。</p>
+        </div>
+        <div class="topbar-meta">
+          <span class="pill">本地会话</span>
+          <span id="session-state" class="pill pill-ok">连接中…</span>
+        </div>
+      </header>
+
+      <div id="global-banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+      <section id="view-data" class="workspace" data-workspace="data" hidden>
+        <p class="empty">加载中…</p>
+      </section>
+      <section id="view-factor" class="workspace" data-workspace="factor" hidden>
+        <p class="empty">加载中…</p>
+      </section>
+      <section id="view-model" class="workspace" data-workspace="model" hidden>
+        <p class="empty">加载中…</p>
+      </section>
+      <section id="view-strategy" class="workspace" data-workspace="strategy" hidden>
+        <p class="empty">加载中…</p>
+      </section>
+
+      <section id="view-simulation" class="workspace" data-workspace="simulation" hidden>
+        <div class="grid-two">
+          <div class="card sim-form-card">
+            <div class="card-head">
+              <div>
+                <h3>启动本地模拟</h3>
+                <p class="muted">选择策略发布路径，预检后在 L5 模拟内核中运行；关闭页面不影响已启动任务。</p>
+              </div>
+              <button type="button" id="sim-demo-fill" class="btn btn-soft btn-small"
+                data-demo-strategy="strategy/demo_strategy/v1"
+                data-demo-initial-cash="100000"
+                data-demo-symbols="B,C,D"
+                data-demo-start="2025-04-25"
+                data-demo-end-excl="2025-05-28"
+                data-demo-frequency="1d"
+                data-demo-benchmark="B"
+                data-demo-fee-bps="3"
+                data-demo-slippage-bps="2">填入首条联调样例</button>
+            </div>
+            <form id="sim-start-form" class="form-grid" method="post" action="/api/simulation/commands" novalidate>
+              <label class="field field-wide">
+                <span>策略库相对路径</span>
+                <input id="sim-strategy" name="strategy" type="text" autocomplete="off" placeholder="strategy/策略名/版本" required>
+              </label>
+              <label class="field">
+                <span>初始资金</span>
+                <input id="sim-initial-cash" name="initial_cash" type="number" min="0" step="0.01" value="100000" required>
+              </label>
+              <label class="field">
+                <span>证券代码（逗号分隔）</span>
+                <input id="sim-symbols" name="symbols" type="text" autocomplete="off" placeholder="B,C,D" required>
+              </label>
+              <label class="field">
+                <span>开始日期（含）</span>
+                <input id="sim-start" name="start" type="text" autocomplete="off" placeholder="2025-04-25" required>
+              </label>
+              <label class="field">
+                <span>结束日期（不含）</span>
+                <input id="sim-end-excl" name="end_excl" type="text" autocomplete="off" placeholder="2025-05-28" required>
+              </label>
+              <label class="field">
+                <span>频率</span>
+                <input id="sim-frequency" name="frequency" type="text" autocomplete="off" value="1d" required>
+              </label>
+              <label class="field">
+                <span>基准</span>
+                <input id="sim-benchmark" name="benchmark" type="text" autocomplete="off" placeholder="B" required>
+              </label>
+              <label class="field">
+                <span>手续费（基点，可选）</span>
+                <input id="sim-fee-bps" name="fee_bps" type="number" min="0" step="0.1" placeholder="3">
+              </label>
+              <label class="field">
+                <span>滑点（基点，可选）</span>
+                <input id="sim-slippage-bps" name="slippage_bps" type="number" min="0" step="0.1" placeholder="2">
+              </label>
+            </form>
+            <div class="button-row">
+              <button type="button" id="sim-precheck" class="btn btn-ghost">预检</button>
+              <button type="submit" id="sim-start-submit" form="sim-start-form" class="btn btn-primary">开盘</button>
+              <button type="button" id="sim-pause" class="btn btn-soft">暂停</button>
+              <button type="button" id="sim-resume" class="btn btn-soft">恢复</button>
+              <button type="button" id="sim-stop" class="btn btn-danger">停止</button>
+            </div>
+            <div id="sim-precheck-result" class="precheck" aria-live="polite">填写参数后可先预检，确认严格晚于开始时间的半开区间与完整命令载荷。</div>
+            <div id="sim-command-status" class="command-status" aria-live="polite"></div>
+          </div>
+
+          <div class="card sim-chart-card">
+            <div class="card-head">
+              <div>
+                <h3>模拟概览</h3>
+                <p class="muted">来自注入的本地模拟控制器，只读展示账户、净值与绩效。</p>
+              </div>
+              <span id="sim-state-badge" class="badge">未连接</span>
+            </div>
+            <div id="sim-status-cards" class="stat-grid"></div>
+            <div class="chart-head">
+              <h4>净值曲线</h4>
+              <span id="sim-metrics-note" class="muted"></span>
+            </div>
+            <div id="sim-nav-chart" class="chart-host" role="img" aria-label="模拟净值曲线图"></div>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="card-head">
+            <div>
+              <h3>成交与追溯</h3>
+              <p class="muted">点击任意一笔成交，可逐层追溯决策、预测、因子和原始数据版本。</p>
+            </div>
+          </div>
+          <div id="sim-fills"></div>
+        </div>
+
+        <div class="grid-two">
+          <div class="card table-card">
+            <div class="card-head"><h3>当前持仓</h3></div>
+            <div id="sim-positions"></div>
+          </div>
+          <div class="card table-card">
+            <div class="card-head"><h3>订单记录</h3></div>
+            <div id="sim-orders"></div>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="card-head">
+            <div>
+              <h3>运行配置与版本引用</h3>
+              <p class="muted">展示策略版本 SHA、引用集合、决策与目标标识，便于跨层追溯。</p>
+            </div>
+          </div>
+          <div id="sim-config"></div>
+        </div>
+      </section>
+
+      <section id="view-trace" class="workspace" data-workspace="trace" hidden>
+        <div class="grid-two trace-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>版本血缘追溯</h3>
+                <p class="muted">选择任意已发布版本，逐层展开输入引用与缺失缺口。</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <select id="trace-version-select" aria-label="选择要追溯的版本"></select>
+              <button type="button" id="trace-run" class="btn btn-primary">追溯版本</button>
+            </div>
+            <div id="trace-result" class="trace-result">
+              <p class="empty">尚未选择版本。</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>成交追溯</h3>
+                <p class="muted">从当前模拟成交追到决策、预测、因子与数据版本的 SHA。</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <select id="fill-trace-select" aria-label="选择要追溯的成交"></select>
+              <button type="button" id="fill-trace-run" class="btn btn-primary">追溯成交</button>
+            </div>
+            <div id="fill-trace-result" class="trace-result">
+              <p class="empty">尚未选择成交。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card table-card">
+          <div class="card-head">
+            <div>
+              <h3>任务列表</h3>
+              <p class="muted">来自模拟状态的排队、运行、等待与失败任务。</p>
+            </div>
+          </div>
+          <div id="tasks-list"></div>
+        </div>
+
+        <div class="card table-card">
+          <div class="card-head">
+            <div>
+              <h3>命令回执与操作审计</h3>
+              <p class="muted">本机操作记录；同一幂等键重复提交只执行一次。</p>
+            </div>
+          </div>
+          <div id="commands-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

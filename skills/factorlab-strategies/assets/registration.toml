@@ -1,0 +1,5 @@
+[[strategies]]
+id = "top_scores"
+version = "1.0"
+module = "top_scores"
+search = { count = [2, 1] }

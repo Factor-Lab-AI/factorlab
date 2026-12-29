@@ -1,0 +1,4 @@
+interface:
+  display_name: "FactorLab 项目初始化"
+  short_description: "从空目录创建独立的 FactorLab 业务仓并完成合成数据首验"
+  default_prompt: "使用 $factorlab-init 在指定空目录创建本地研究仓并验证首次回放。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "FactorLab 日志排查"
+  short_description: "按错误码和追踪 ID 只读分析项目日志，定位页面、服务和模型调用故障"
+  default_prompt: "请用 $factorlab-logs 检查当前项目最近一次失败，给出追踪 ID、错误码、可能原因和复查命令。"

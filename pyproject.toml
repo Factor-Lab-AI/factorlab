@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "factorlab-framework"
+version = "0.1.0"
+description = "Local point-in-time research, reproducible releases and paper simulation"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+research = ["packaging>=24", "numpy>=1.26", "pyarrow>=18", "exchange-calendars>=4.6"]
+studio = ["packaging>=24", "fastapi>=0.110", "uvicorn>=0.27", "exchange-calendars>=4.6"]
+
+[project.scripts]
+factorlab = "factorlab.__main__:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8", "coverage>=7.10", "httpx>=0.27", "playwright>=1.48",
+  "pyyaml>=6", "hatchling==1.33.0", "numpy>=1.26", "pyarrow>=18",
+  "exchange-calendars>=4.6", "fastapi>=0.110", "uvicorn>=0.27"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["factorlab"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"frontend/dist" = "factorlab/web/studio_dist"
+"skills/factorlab-data/SKILL.md" = "factorlab/data_skill/SKILL.md"
+"skills/factorlab-data/references/daily-csv.md" = "factorlab/data_skill/references/daily-csv.md"
+"skills/factorlab-factors/SKILL.md" = "factorlab/layer_skills/factorlab-factors/SKILL.md"
+"skills/factorlab-models/SKILL.md" = "factorlab/layer_skills/factorlab-models/SKILL.md"
+"skills/factorlab-strategies/SKILL.md" = "factorlab/layer_skills/factorlab-strategies/SKILL.md"
+"skills/factorlab-replay/SKILL.md" = "factorlab/layer_skills/factorlab-replay/SKILL.md"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "factorlab", "frontend/src", "frontend/*.json", "frontend/*.yaml", "frontend/*.ts",
+  "frontend/*.html", "scripts", "skills", "tools", "docs", "tests", "pyproject.toml",
+  "uv.lock", "README.md", "demo/README.md", "demo/AGENTS.md", "demo/.gitignore",
+  "demo/factorlab.toml", "demo/pyproject.toml", "demo/requirements.lock", "demo/configs/*.toml",
+  "demo/production/*.py", "demo/factors/*.py", "demo/models/*.py", "demo/strategies/*.py",
+  "demo/tests/*.py",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+relative_files = true
+source = ["factorlab"]

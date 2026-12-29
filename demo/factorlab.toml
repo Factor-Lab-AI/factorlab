@@ -1,0 +1,26 @@
+protocol = "factorlab.project/1"
+name = "factorlab-demo"
+project_id = "86349894713644709333c95a75762ae2"
+
+[source]
+id = "prices"
+version = "1.0"
+module = "prices"
+
+[[factors]]
+id = "drift"
+version = "1.0"
+module = "drift"
+search = { lookback = [5, 3, 8] }
+
+[[models]]
+id = "trend_score"
+version = "1.0"
+module = "regression"
+search = { ridge = [0.0, 0.1, 1.0] }
+
+[[strategies]]
+id = "leaders"
+version = "1.0"
+module = "leaders"
+search = { count = [2, 1, 3] }

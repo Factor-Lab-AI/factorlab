@@ -1,0 +1,10 @@
+# @NAME@ 业务仓
+
+这里维护数据生产、因子、模型、策略与配置。入口由 factorlab.toml 指定，每个模块通过 build() 返回公开的 factorlab.api 对象。只运行可信本地项目。只在 production/ 做来源读取和校准，算法只看当前已知值。策略只返回权重。
+
+保持依赖锁定。修改业务行为先写测试，在本项目根下执行 .venv/bin/python -m unittest discover -s tests。不要将框架、前端、密钥、原始数据、模型权重、账本或切片提交到此仓。历史发布物不可改写。样例仅用于合成研究，不操作券商。
+
+## 角色与 Bot 绑定
+
+- 角色绑定：Senior = `bot:senior-engineer`，Middle = `bot:middle-engineer`，Junior = `bot:junior-engineer`，QA = `bot:qa-engineer`，Owner = 用户。若由其他 Bot 承担某角色，必须在本文件显式更新。
+- 直接派发给 Middle 的任务按来源确定 Review，不机械转给 Senior：worktree 派发由该 worktree Review；Owner 派发由 Owner Review；Senior 派发由 Senior Review。Bot 任务内 worker 创建的 worktree 只作为执行环境，只向创建它的任务会话交付，不向其他 Bot 派发任务。

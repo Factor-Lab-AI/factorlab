@@ -1,0 +1,4 @@
+initial_cash = 100000.0
+fee_bps = 3.0
+slippage_bps = 2.0
+benchmark = "A"

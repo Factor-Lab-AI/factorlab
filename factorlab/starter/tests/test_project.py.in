@@ -1,0 +1,22 @@
+"""Smoke checks against the installed framework from the project root."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+
+class ProjectTest(unittest.TestCase):
+    def test_run_and_verify(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        def invoke(command: str) -> dict:
+            out = subprocess.check_output([sys.executable, "-I", "-m", "factorlab", command], cwd=root)
+            return json.loads(out)
+        run = invoke("run")
+        self.assertEqual(run["run_id"], invoke("verify")["run_id"])
+        self.assertTrue(run["fills"] > 0)
+        self.assertEqual({path.split("/")[0] for path in run["releases"]},
+                         {"dataset", "factor", "model", "strategy", "simulation"})

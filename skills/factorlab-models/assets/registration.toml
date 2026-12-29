@@ -1,0 +1,5 @@
+[[models]]
+id = "return_score"
+version = "2.0"
+module = "return_score"
+search = { ridge = [0.01, 0.1] }
