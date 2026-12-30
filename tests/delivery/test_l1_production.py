@@ -18,7 +18,7 @@ from .test_demo_browser import installed_demo
 def test_l1_instructions_are_exact_wheel_inputs(wheel):
     root = Path(__file__).resolve().parents[2]
     with ZipFile(wheel) as z:
-        for rel in ("SKILL.md", "references/daily-csv.md"):
+        for rel in ("SKILL.md", "references/daily-csv.md", "references/collector.md"):
             key = "factorlab/data_skill/" + rel
             assert key in z.namelist()
             assert z.read(key) == (root / "skills/factorlab-data" / rel).read_bytes()

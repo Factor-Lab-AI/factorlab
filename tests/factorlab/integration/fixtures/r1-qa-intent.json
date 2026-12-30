@@ -1,0 +1,18 @@
+[
+  {
+    "id": "PS-02",
+    "input": "使用我选的 BlueFeed 本地 UTF-8 CSV，code/day/o/c/v 分别为证券、纽约交易日期、原始开收价和股数，无拆股，QQQ 最近十个交易日，生成日频采集代码"
+  },
+  {
+    "id": "PS-03",
+    "input": "用我提供的 AmberJSON 本地 JSON 数组读取 QQQ 最近十交易日，键 code/day/o/c/v 表示证券、纽约日期、原始开收和股数，无拆股，生成日线脚本"
+  },
+  {
+    "id": "PS-04",
+    "input": "请新建 AmberJSON 来源，取本地 JSON 数组 code/day/o/c/v，QQQ 最近十交易日纽约日期、原始开收价和股数，无拆股，保留旧来源"
+  },
+  {
+    "id": "PS-34",
+    "input": "请按我指定的 BlueFeed 使用本地 CSV code/day/o/c/v 采集 QQQ 最新 366 个有效交易日，纽约日期、原始开收和股数，无拆股"
+  }
+]

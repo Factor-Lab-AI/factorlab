@@ -4,16 +4,25 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 from . import __version__
 from .scaffold import ProjectError, create
 
+PIN = re.compile(r"[a-f0-9]{64}")
+
 
 class _Parser(argparse.ArgumentParser):
     def error(self, message: str) -> None:
         self.exit(2, '{"error": "INVALID_ARGUMENT"}\n')
+
+
+def _source_id(value: str) -> str:
+    if not PIN.fullmatch(value):
+        raise argparse.ArgumentTypeError("invalid source id")
+    return value
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -45,6 +54,25 @@ def _parser() -> argparse.ArgumentParser:
                                "by default. Set FACTORLAB_ENABLE_MODEL_CALLS=0 to disable them.")
             sub.add_argument("--port", type=int, default=8131, help="local port for both services (default 8131)")
             sub.add_argument("--seconds", type=float, default=2.0)
+    collect = commands.add_parser(
+        "collect", help="run a reviewed collector source locally",
+        description=(
+            "Run a collector source that you have already reviewed. Only run a script after you have "
+            "read it and understand what it does: once started it may access the network and other "
+            "local resources with your own user permissions, exactly like any other local script you "
+            "run yourself. There is no sandbox. Dependencies are not installed automatically: install "
+            "them yourself into the project's own interpreter before running. A successful collection "
+            "stores controlled rows for later inspection; collecting data does not publish research "
+            "results and does not switch or approve any study input by itself. The JSON success receipt "
+            "includes last_attempt with the recorded status, time and error code.\n\n"
+            "Examples:\n"
+            "  .venv/bin/python -I -m factorlab collect <source_id>\n"
+            "  .venv/bin/python -I -m factorlab collect <source_id> --project DIR"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    collect.add_argument("source_id", type=_source_id)
+    collect.add_argument("--project", type=Path, default=Path.cwd())
     return parser
 
 
@@ -67,6 +95,11 @@ def _dispatch(args: argparse.Namespace) -> dict:
         return execute(load_project(args.project)).summary
     if args.command == "verify":
         return verify(args.project, args.run_id).summary
+    if args.command == "collect":
+        from .production.collectors import collect_source
+
+        detail = collect_source(args.project, args.source_id, run_id=None)
+        return {k: detail[k] for k in ("pin", "status", "collected", "latest", "last_attempt")}
     from .six.studio import serve
 
     serve(args.project, args.port, args.seconds)
@@ -85,6 +118,11 @@ def main(argv: list[str] | None = None) -> int:
             from .public_errors import public_code
 
             code = public_code(str(exc), "PROJECT_FAILED")
+        elif args.command == "collect":
+            from .production.collectors import CollectorError
+
+            if isinstance(exc, CollectorError):
+                code = str(exc)
         elif isinstance(exc, OSError):
             code = "PROJECT_IO_ERROR"
         elif isinstance(exc, ImportError):

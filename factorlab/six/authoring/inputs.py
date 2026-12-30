@@ -12,8 +12,9 @@ from pathlib import Path
 from factorlab.project import digest, safe
 
 SKILL_FILES = {
-    "SKILL.md": "1de2c38599ba634172930d0343d34ac94f8922ad8e1bbc66dc320f24a02a6d76",
+    "SKILL.md": "232b568c8fe63f9a5ccdd8c4c3c86a0a0a2d0f10da30ae81698486cb9c64e301",
     "references/daily-csv.md": "ffbdc3a39b2b9c7ece855874291b1e854f6543a33560dbe98d65198923ddbf58",
+    "references/collector.md": "55b1fe95dc6774bdff933f859ae49ba36cb2360209ed6efafa52f6b2f7b35a9c",
 }
 CSV_REQUIRED = {"sessions.csv", "membership.csv", "bars.csv"}
 GENERATE_KEYS = {
@@ -65,7 +66,13 @@ def skill() -> dict:
             raw.append(content.decode("utf-8"))
     except (OSError, ValueError):
         raise ValueError("PRODUCTION_SKILL_UNAVAILABLE") from None
-    return dict(name="factorlab-data", sha256=digest(SKILL_FILES), instructions=raw[0], fields=raw[1])
+    return dict(
+        name="factorlab-data",
+        sha256=digest(SKILL_FILES),
+        instructions=raw[0],
+        fields=raw[1],
+        collector=raw[2],
+    )
 
 
 def local_channel(pin: str) -> dict:

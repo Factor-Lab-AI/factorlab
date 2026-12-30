@@ -1,0 +1,322 @@
+{
+  "canonical": {
+    "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+    "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+    "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+    "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+    "draft_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "generate_collector_ready": {
+    "ok": true,
+    "status": "collector_ready",
+    "answer": "COLLECTOR_READY",
+    "preview": {
+      "kind": "collector",
+      "draft_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "revision": 1,
+      "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+      "spec": {
+        "version": 1,
+        "provider": "Fixture",
+        "title": "样本",
+        "description": "两条离线记录",
+        "dependencies": [],
+        "table": "quotes",
+        "columns": [
+          {
+            "name": "day",
+            "type": "TEXT"
+          },
+          {
+            "name": "value",
+            "type": "REAL"
+          }
+        ],
+        "keys": [
+          "day"
+        ],
+        "time_column": "day",
+        "expected_rows": 2
+      },
+      "script": "def collect():\n    return [{\"day\":\"2026-01-02\",\"value\":1.5},{\"day\":\"2026-01-05\",\"value\":2.0}]\n",
+      "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+      "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+      "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+    }
+  },
+  "save_collector": {
+    "request": {
+      "action": "save_collector",
+      "command_id": "cmd-save-1",
+      "payload": {
+        "run_id": "run-fixture-1",
+        "revision": 1,
+        "draft_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+      }
+    },
+    "response": {
+      "ok": true,
+      "status": "collector_saved",
+      "answer": "COLLECTOR_SAVED",
+      "collector": {
+        "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+        "spec": {
+          "version": 1,
+          "provider": "Fixture",
+          "title": "样本",
+          "description": "两条离线记录",
+          "dependencies": [],
+          "table": "quotes",
+          "columns": [
+            {
+              "name": "day",
+              "type": "TEXT"
+            },
+            {
+              "name": "value",
+              "type": "REAL"
+            }
+          ],
+          "keys": [
+            "day"
+          ],
+          "time_column": "day",
+          "expected_rows": 2
+        },
+        "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+        "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+        "collected": false,
+        "status": "saved",
+        "last_attempt": null,
+        "latest": null,
+        "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+      }
+    }
+  },
+  "preview_transfer_source": {
+    "request": {
+      "action": "preview_transfer_source",
+      "command_id": "cmd-preview-1",
+      "payload": {
+        "run_id": "run-fixture-1",
+        "revision": 1,
+        "pin": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "response": {
+      "ok": true,
+      "status": "collector_ready",
+      "answer": "COLLECTOR_READY",
+      "preview": {
+        "kind": "collector",
+        "draft_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "revision": 1,
+        "legacy_pin": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+        "spec": {
+          "version": 1,
+          "provider": "Fixture",
+          "title": "样本",
+          "description": "两条离线记录",
+          "dependencies": [],
+          "table": "quotes",
+          "columns": [
+            {
+              "name": "day",
+              "type": "TEXT"
+            },
+            {
+              "name": "value",
+              "type": "REAL"
+            }
+          ],
+          "keys": [
+            "day"
+          ],
+          "time_column": "day",
+          "expected_rows": 2
+        },
+        "script": "def collect():\n    return [{\"day\":\"2026-01-02\",\"value\":1.5},{\"day\":\"2026-01-05\",\"value\":2.0}]\n",
+        "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+        "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+        "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+      }
+    }
+  },
+  "transfer_source": {
+    "request": {
+      "action": "transfer_source",
+      "command_id": "cmd-transfer-1",
+      "payload": {
+        "run_id": "run-fixture-1",
+        "revision": 1,
+        "draft_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+        "legacy_pin": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "response": {
+      "ok": true,
+      "status": "collector_saved",
+      "answer": "COLLECTOR_SAVED",
+      "legacy_pin": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "collector": {
+        "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+        "spec": {
+          "version": 1,
+          "provider": "Fixture",
+          "title": "样本",
+          "description": "两条离线记录",
+          "dependencies": [],
+          "table": "quotes",
+          "columns": [
+            {
+              "name": "day",
+              "type": "TEXT"
+            },
+            {
+              "name": "value",
+              "type": "REAL"
+            }
+          ],
+          "keys": [
+            "day"
+          ],
+          "time_column": "day",
+          "expected_rows": 2
+        },
+        "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+        "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+        "collected": false,
+        "status": "saved",
+        "last_attempt": null,
+        "latest": null,
+        "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+      }
+    }
+  },
+  "errors": {
+    "wrong_run": {
+      "http": 409,
+      "body": {
+        "code": "PRODUCTION_SCOPE",
+        "message": "当前运行已变化，请刷新后重试。"
+      }
+    },
+    "stale_revision": {
+      "http": 409,
+      "body": {
+        "code": "STALE_REVISION",
+        "message": "草稿修订已过期，请重新生成。"
+      }
+    },
+    "invalid_draft": {
+      "http": 422,
+      "body": {
+        "code": "PRODUCTION_INVALID_DRAFT",
+        "message": "草稿不可保存。"
+      }
+    }
+  },
+  "readback": {
+    "list": {
+      "collectors": [
+        {
+          "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+          "spec": {
+            "version": 1,
+            "provider": "Fixture",
+            "title": "样本",
+            "description": "两条离线记录",
+            "dependencies": [],
+            "table": "quotes",
+            "columns": [
+              {
+                "name": "day",
+                "type": "TEXT"
+              },
+              {
+                "name": "value",
+                "type": "REAL"
+              }
+            ],
+            "keys": [
+              "day"
+            ],
+            "time_column": "day",
+            "expected_rows": 2
+          },
+          "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+          "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+          "collected": false,
+          "status": "saved",
+          "last_attempt": null,
+          "latest": null,
+          "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+        }
+      ]
+    },
+    "detail": {
+      "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+      "spec": {
+        "version": 1,
+        "provider": "Fixture",
+        "title": "样本",
+        "description": "两条离线记录",
+        "dependencies": [],
+        "table": "quotes",
+        "columns": [
+          {
+            "name": "day",
+            "type": "TEXT"
+          },
+          {
+            "name": "value",
+            "type": "REAL"
+          }
+        ],
+        "keys": [
+          "day"
+        ],
+        "time_column": "day",
+        "expected_rows": 2
+      },
+      "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+      "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+      "collected": false,
+      "status": "saved",
+      "last_attempt": null,
+      "latest": null,
+      "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+      "script": "def collect():\n    return [{\"day\":\"2026-01-02\",\"value\":1.5},{\"day\":\"2026-01-05\",\"value\":2.0}]\n"
+    },
+    "rows_latest": {
+      "release_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "table": "quotes",
+      "columns": [
+        {
+          "name": "day",
+          "type": "TEXT"
+        },
+        {
+          "name": "value",
+          "type": "REAL"
+        }
+      ],
+      "rows": [
+        {
+          "day": "2026-01-02",
+          "value": 1.5
+        },
+        {
+          "day": "2026-01-05",
+          "value": 2.0
+        }
+      ],
+      "page": 1,
+      "page_size": 5,
+      "total": 2
+    }
+  }
+}

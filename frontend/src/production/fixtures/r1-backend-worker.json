@@ -1,0 +1,188 @@
+{
+  "cli": {
+    "pin": "75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648",
+    "status": "collected",
+    "collected": true,
+    "latest": {
+      "files": [
+        "artifacts/state/f1f037e18868e5a1bf4f511f5fb0ea0b45f8c94236680930e6e156edef0025da/production/collectors/75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648/0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662/artifact.sqlite",
+        "artifacts/state/f1f037e18868e5a1bf4f511f5fb0ea0b45f8c94236680930e6e156edef0025da/production/collectors/75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648/0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662/manifest.json"
+      ],
+      "release_sha256": "0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662",
+      "table": "quotes",
+      "start": "2026-01-02",
+      "end": "2026-01-06",
+      "columns": [
+        {
+          "name": "day",
+          "type": "TEXT"
+        },
+        {
+          "name": "shares",
+          "type": "INTEGER"
+        }
+      ],
+      "row_count": 3,
+      "collected_at": "2026-12-29T14:12:43.945474+00:00"
+    },
+    "last_attempt": {
+      "at": "2026-12-29T14:12:43.945474+00:00",
+      "error_code": null,
+      "status": "collected"
+    }
+  },
+  "studio": {
+    "list": {
+      "collectors": [
+        {
+          "pin": "75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648",
+          "spec": {
+            "columns": [
+              {
+                "name": "day",
+                "type": "TEXT"
+              },
+              {
+                "name": "shares",
+                "type": "INTEGER"
+              }
+            ],
+            "dependencies": [],
+            "description": "Offline synthetic example",
+            "expected_rows": 3,
+            "keys": [
+              "day"
+            ],
+            "provider": "Fixture",
+            "table": "quotes",
+            "time_column": "day",
+            "title": "Synthetic daily rows",
+            "version": 1
+          },
+          "script_sha256": "2d1c9d998682938760339a180b70ab6b8c78f86da72548762d146e408dd22853",
+          "script_path": "production/collectors/75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648/collect.py",
+          "collected": true,
+          "status": "collected",
+          "last_attempt": {
+            "at": "2026-12-29T14:12:43.945474+00:00",
+            "error_code": null,
+            "status": "collected"
+          },
+          "latest": {
+            "files": [
+              "artifacts/state/f1f037e18868e5a1bf4f511f5fb0ea0b45f8c94236680930e6e156edef0025da/production/collectors/75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648/0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662/artifact.sqlite",
+              "artifacts/state/f1f037e18868e5a1bf4f511f5fb0ea0b45f8c94236680930e6e156edef0025da/production/collectors/75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648/0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662/manifest.json"
+            ],
+            "release_sha256": "0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662",
+            "table": "quotes",
+            "start": "2026-01-02",
+            "end": "2026-01-06",
+            "columns": [
+              {
+                "name": "day",
+                "type": "TEXT"
+              },
+              {
+                "name": "shares",
+                "type": "INTEGER"
+              }
+            ],
+            "row_count": 3,
+            "collected_at": "2026-12-29T14:12:43.945474+00:00"
+          },
+          "command": ".venv/bin/python -I -m factorlab collect 75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648"
+        }
+      ]
+    },
+    "detail": {
+      "spec": {
+        "columns": [
+          {
+            "name": "day",
+            "type": "TEXT"
+          },
+          {
+            "name": "shares",
+            "type": "INTEGER"
+          }
+        ],
+        "dependencies": [],
+        "description": "Offline synthetic example",
+        "expected_rows": 3,
+        "keys": [
+          "day"
+        ],
+        "provider": "Fixture",
+        "table": "quotes",
+        "time_column": "day",
+        "title": "Synthetic daily rows",
+        "version": 1
+      },
+      "script_sha256": "2d1c9d998682938760339a180b70ab6b8c78f86da72548762d146e408dd22853",
+      "script": "def collect():\n    return [{'day': '2026-01-02', 'shares': -9007199254740992}, {'day': '2026-01-05', 'shares': 9007199254740991}, {'day': '2026-01-06', 'shares': 9007199254740993}]\n",
+      "pin": "75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648",
+      "script_path": "production/collectors/75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648/collect.py",
+      "status": "collected",
+      "collected": true,
+      "latest": {
+        "files": [
+          "artifacts/state/f1f037e18868e5a1bf4f511f5fb0ea0b45f8c94236680930e6e156edef0025da/production/collectors/75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648/0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662/artifact.sqlite",
+          "artifacts/state/f1f037e18868e5a1bf4f511f5fb0ea0b45f8c94236680930e6e156edef0025da/production/collectors/75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648/0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662/manifest.json"
+        ],
+        "release_sha256": "0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662",
+        "table": "quotes",
+        "start": "2026-01-02",
+        "end": "2026-01-06",
+        "columns": [
+          {
+            "name": "day",
+            "type": "TEXT"
+          },
+          {
+            "name": "shares",
+            "type": "INTEGER"
+          }
+        ],
+        "row_count": 3,
+        "collected_at": "2026-12-29T14:12:43.945474+00:00"
+      },
+      "last_attempt": {
+        "at": "2026-12-29T14:12:43.945474+00:00",
+        "error_code": null,
+        "status": "collected"
+      },
+      "command": ".venv/bin/python -I -m factorlab collect 75c2c4a6f654e5f20e25704d65a0546a74d1962805d505768c6e4c9392a40648"
+    },
+    "rows": {
+      "release_sha256": "0c4e98bd0c122f5f34dc855bd21660677bc601e264467c0392b947afd55f1662",
+      "table": "quotes",
+      "columns": [
+        {
+          "name": "day",
+          "type": "TEXT"
+        },
+        {
+          "name": "shares",
+          "type": "INTEGER"
+        }
+      ],
+      "rows": [
+        {
+          "day": "2026-01-02",
+          "shares": "-9007199254740992"
+        },
+        {
+          "day": "2026-01-05",
+          "shares": 9007199254740991
+        },
+        {
+          "day": "2026-01-06",
+          "shares": "9007199254740993"
+        }
+      ],
+      "page": 1,
+      "page_size": 50,
+      "total": 3
+    }
+  }
+}

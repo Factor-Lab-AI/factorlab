@@ -53,7 +53,7 @@ cd "$HOME/my-lab"
 
 | Skill | 业务交付 | Studio 验证 |
 | --- | --- | --- |
-| [factorlab-data](skills/factorlab-data/SKILL.md) | 交易日历、成分、行情及可选财报的 CSV 接入与字段映射 | 数据行数、修订和回放来源 |
+| [factorlab-data](skills/factorlab-data/SKILL.md) | 交易日历、成分、行情及可选财报的 CSV 接入与字段映射，也可用 Agent 显式调用 `factorlab.production.save_collector` 直接保存任意业务授权来源的版本化采集脚本 | 数据行数、修订和回放来源 |
 | [factorlab-factors](skills/factorlab-factors/SKILL.md) | 当日收益、滚动动量、自定义公式与搜索参数 | L2 候选的有效得分、缺值和时间窗口 |
 | [factorlab-models](skills/factorlab-models/SKILL.md) | 单特征与多特征训练、模型重载及研究配置 | L3 训练结果和两折特征顺序 |
 | [factorlab-strategies](skills/factorlab-strategies/SKILL.md) | 信号到目标权重的规则 | L4 策略研究与回放计划 |
@@ -87,6 +87,7 @@ python3 -I skills/factorlab-studio/scripts/verify_project.py "$HOME/my-lab" \
 | `.venv/bin/factorlab verify --run ID` | 核对指定历史运行的文件、发布摘要和依赖关系。省略 `--run ID` 核对当前运行 |
 | `./start.sh --port 8131` 或 `.venv/bin/factorlab studio --port 8131` | 仅在本机回环地址提供当前项目的研究、追溯和模拟账户 |
 | `.venv/bin/factorlab logs --level ERROR --since 24h` | 只读汇总本项目最近一天的失效事件，可用 `--trace-id` 追溯请求 |
+| `.venv/bin/python -I -m factorlab collect <source_id> [--project DIR]` | 在用户显式确认后，本地运行已登记的采集脚本（受信任本地代码、非沙箱），刷新该来源的行情快照。采集不发布研究输入，仅更新可查询的采集结果 |
 | `.venv/bin/python -m unittest discover -s tests` | 运行生成项目的合成回归 |
 
 以上框架命令也支持 `python -m factorlab`。在其他目录执行时，用业务仓的解释器并加 `--project /路径/到业务仓`。`factorlab init TARGET` 只生成业务仓骨架，适合已自行提供运行环境的用户。

@@ -1,0 +1,132 @@
+{
+  "cli": {
+    "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+    "status": "collected",
+    "collected": true,
+    "latest": {
+      "files": [
+        "artifacts/state/1f16a79faccd6094298d9b6822053296f7bf643860a104346802311078155a9f/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/fe205ac4c92e6519ee9073a86a07cc408bfe6b5e4599c4881fbef963aa4921e2/artifact.sqlite",
+        "artifacts/state/1f16a79faccd6094298d9b6822053296f7bf643860a104346802311078155a9f/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/fe205ac4c92e6519ee9073a86a07cc408bfe6b5e4599c4881fbef963aa4921e2/manifest.json"
+      ],
+      "release_sha256": "fe205ac4c92e6519ee9073a86a07cc408bfe6b5e4599c4881fbef963aa4921e2",
+      "table": "readings",
+      "start": null,
+      "end": null,
+      "columns": [
+        {
+          "name": "value",
+          "type": "INTEGER"
+        },
+        {
+          "name": "note",
+          "type": "TEXT"
+        }
+      ],
+      "row_count": 5,
+      "collected_at": "2026-12-29T14:13:14.286966+00:00"
+    },
+    "last_attempt": {
+      "at": "2026-12-29T14:13:14.286966+00:00",
+      "error_code": null,
+      "status": "collected"
+    }
+  },
+  "detail": {
+    "spec": {
+      "columns": [
+        {
+          "name": "value",
+          "type": "INTEGER"
+        },
+        {
+          "name": "note",
+          "type": "TEXT"
+        }
+      ],
+      "dependencies": [],
+      "description": "Offline integer keys",
+      "expected_rows": 5,
+      "keys": [
+        "value"
+      ],
+      "provider": "Fixture",
+      "table": "readings",
+      "time_column": null,
+      "title": "Synthetic integer boundaries",
+      "version": 1
+    },
+    "script_sha256": "2c09e85dfe3ddad9cac30cc44c813c455cc2af35e111b802607353d580dabc81",
+    "script": "def collect():\n    import os, time\n    if os.environ.get(\"SSA_FIXTURE_FAIL\") == \"1\":\n        time.sleep(3)\n        raise ValueError(\"synthetic failure\")\n    return [{\"value\": n, \"note\": None} for n in [-9007199254740993,-9007199254740991,9007199254740991,9007199254740992,9007199254740993]]\n",
+    "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+    "script_path": "production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/collect.py",
+    "status": "collected",
+    "collected": true,
+    "latest": {
+      "files": [
+        "artifacts/state/1f16a79faccd6094298d9b6822053296f7bf643860a104346802311078155a9f/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/fe205ac4c92e6519ee9073a86a07cc408bfe6b5e4599c4881fbef963aa4921e2/artifact.sqlite",
+        "artifacts/state/1f16a79faccd6094298d9b6822053296f7bf643860a104346802311078155a9f/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/fe205ac4c92e6519ee9073a86a07cc408bfe6b5e4599c4881fbef963aa4921e2/manifest.json"
+      ],
+      "release_sha256": "fe205ac4c92e6519ee9073a86a07cc408bfe6b5e4599c4881fbef963aa4921e2",
+      "table": "readings",
+      "start": null,
+      "end": null,
+      "columns": [
+        {
+          "name": "value",
+          "type": "INTEGER"
+        },
+        {
+          "name": "note",
+          "type": "TEXT"
+        }
+      ],
+      "row_count": 5,
+      "collected_at": "2026-12-29T14:13:14.286966+00:00"
+    },
+    "last_attempt": {
+      "at": "2026-12-29T14:13:14.286966+00:00",
+      "error_code": null,
+      "status": "collected"
+    },
+    "command": ".venv/bin/python -I -m factorlab collect 459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa"
+  },
+  "rows": {
+    "release_sha256": "fe205ac4c92e6519ee9073a86a07cc408bfe6b5e4599c4881fbef963aa4921e2",
+    "table": "readings",
+    "columns": [
+      {
+        "name": "value",
+        "type": "INTEGER"
+      },
+      {
+        "name": "note",
+        "type": "TEXT"
+      }
+    ],
+    "rows": [
+      {
+        "value": "-9007199254740993",
+        "note": null
+      },
+      {
+        "value": -9007199254740991,
+        "note": null
+      },
+      {
+        "value": 9007199254740991,
+        "note": null
+      },
+      {
+        "value": "9007199254740992",
+        "note": null
+      },
+      {
+        "value": "9007199254740993",
+        "note": null
+      }
+    ],
+    "page": 1,
+    "page_size": 5,
+    "total": 5
+  }
+}

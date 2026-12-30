@@ -27,6 +27,12 @@ CREATE TABLE IF NOT EXISTS production_calls(
 CREATE TABLE IF NOT EXISTS production_stops(
     actor TEXT NOT NULL, target TEXT NOT NULL, PRIMARY KEY(actor, target)
 );
+CREATE TABLE IF NOT EXISTS production_transfers(
+    legacy_source_id TEXT PRIMARY KEY, pin TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS production_collector_revisions(
+    revision INTEGER PRIMARY KEY, action TEXT NOT NULL, pin TEXT NOT NULL, UNIQUE(action, pin)
+);
 UPDATE production_calls SET state='interrupted' WHERE state='pending';
 """
 
@@ -58,13 +64,42 @@ def resolve(db, pin: str) -> dict:
 def revision(db) -> int:
     return db.execute(
         "SELECT max(coalesce((SELECT max(revision) FROM production_releases), 0),"
-        " coalesce((SELECT max(revision) FROM production_sources), 0))"
+        " coalesce((SELECT max(revision) FROM production_sources), 0),"
+        " coalesce((SELECT max(revision) FROM production_collector_revisions), 0))"
     ).fetchone()[0]
 
 
 def expect_revision(db, expected: int) -> None:
     require(type(expected) is int)
     require(expected == revision(db), "STALE_REVISION")
+
+
+def _verify_value(actual: object, expected: object) -> None:
+    if actual != expected:
+        raise sqlite3.DatabaseError("PRODUCTION_UNAVAILABLE")
+
+
+def _verify_write(cursor: sqlite3.Cursor, row: sqlite3.Row | tuple | None, expected: tuple) -> None:
+    if cursor.rowcount != 1:
+        raise sqlite3.DatabaseError("PRODUCTION_UNAVAILABLE")
+    _verify_value(None if row is None else tuple(row), expected)
+
+
+def collector_revision(db, action: str, pin: str) -> tuple | None:
+    row = db.execute(
+        "SELECT revision,action,pin FROM production_collector_revisions WHERE action=? AND pin=?",
+        (action, pin),
+    ).fetchone()
+    return None if row is None else tuple(row)
+
+
+def advance_collector_revision(db, action: str, pin: str) -> None:
+    existing = collector_revision(db, action, pin)
+    if existing is not None:
+        return
+    expected = (revision(db) + 1, action, pin)
+    cursor = db.execute("INSERT INTO production_collector_revisions VALUES(?,?,?)", expected)
+    _verify_write(cursor, collector_revision(db, action, pin), expected)
 
 
 def _source(row: sqlite3.Row) -> dict:
@@ -96,6 +131,29 @@ def register_source(db, definition: dict) -> int:
     return current + 1
 
 
+def transfer_of(db, legacy_pin: str) -> str | None:
+    row = db.execute(
+        "SELECT pin FROM production_transfers WHERE legacy_source_id=?", (legacy_pin,)
+    ).fetchone()
+    return None if row is None else row["pin"]
+
+
+def register_transfer(db, legacy_pin: str, pin: str) -> str:
+    existing = transfer_of(db, legacy_pin)
+    if existing is not None:
+        require(existing == pin, "SOURCE_CONFLICT")
+        return pin
+    expected = (legacy_pin, pin)
+    cursor = db.execute("INSERT INTO production_transfers VALUES(?,?)", expected)
+    row = db.execute(
+        "SELECT legacy_source_id,pin FROM production_transfers WHERE legacy_source_id=?", (legacy_pin,)
+    ).fetchone()
+    _verify_write(cursor, row, expected)
+    advance_collector_revision(db, "transfer", legacy_pin)
+    db.execute("INSERT INTO changes VALUES(NULL,'production',?)", (legacy_pin,))
+    return pin
+
+
 def register(db, revision: int, meta: dict) -> None:
     db.execute(
         "INSERT INTO production_releases VALUES(?,?,?,?)",
@@ -119,13 +177,39 @@ def lookup(db, actor: str, key: str, checksum: str) -> dict | None:
     return response
 
 
+def _journal_entry(db, key: str) -> sqlite3.Row | None:
+    return db.execute(
+        "SELECT at,resource,action,object_id,command_id,request_sha,response,actor "
+        "FROM journal WHERE resource='production' AND command_id=?",
+        (key,),
+    ).fetchone()
+
+
 def record(db, actor: str, key: str, checksum: str, action: str, obj: str, response: dict) -> None:
-    db.execute(
-        "INSERT INTO journal(at,resource,action,object_id,command_id,request_sha,response,actor) "
-        "VALUES(?,'production',?,?,?,?,?,?)",
-        (datetime.now(timezone.utc).isoformat(), action, obj, key, checksum, json.dumps(response), actor),
+    expected = (
+        datetime.now(timezone.utc).isoformat(), "production", action, obj,
+        key, checksum, json.dumps(response), actor,
     )
+    cursor = db.execute(
+        "INSERT INTO journal(at,resource,action,object_id,command_id,request_sha,response,actor) "
+        "VALUES(?,?,?,?,?,?,?,?)",
+        expected,
+    )
+    _verify_write(cursor, _journal_entry(db, key), expected)
     db.execute("INSERT INTO changes VALUES(NULL,'records',?)", (checksum,))
+
+
+def verify_collector_write(db, *, revision_row: tuple, latest_revision: int, transfer: tuple | None,
+                           actor: str, key: str, checksum: str, action: str, pin: str,
+                           result: dict) -> None:
+    row = _journal_entry(db, key)
+    receipt = ("production", action, pin, key, checksum, json.dumps(result), actor)
+    _verify_value(None if row is None else tuple(row)[1:], receipt)
+    _verify_value(collector_revision(db, *revision_row[1:]), revision_row)
+    _verify_value(revision(db), latest_revision)
+    if transfer is not None:
+        legacy_pin, collector_pin = transfer
+        _verify_value(transfer_of(db, legacy_pin), collector_pin)
 
 
 def stopped(db, actor: str, target: str) -> bool:
@@ -159,10 +243,16 @@ def finish(db, key: str, response: dict, cost: float | None = None) -> None:
     obj = response.get("preview", {}).get("draft_id", "")
     if obj:
         receipt["draft_id"] = obj
-    db.execute(
+    previous = _journal_entry(db, key)
+    if previous is None:
+        raise sqlite3.DatabaseError("PRODUCTION_UNAVAILABLE")
+    encoded = json.dumps(receipt)
+    expected = (*tuple(previous)[:3], obj, key, previous["request_sha"], encoded, previous["actor"])
+    cursor = db.execute(
         "UPDATE journal SET response=?,object_id=? WHERE resource='production' AND command_id=?",
-        (json.dumps(receipt), obj, key),
+        (encoded, obj, key),
     )
+    _verify_write(cursor, _journal_entry(db, key), expected)
     db.execute(
         "UPDATE production_calls SET state=?,cost_usd=? WHERE command_id=?",
         (response.get("status", "failed"), cost, key),

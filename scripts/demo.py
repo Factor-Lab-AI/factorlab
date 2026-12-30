@@ -22,6 +22,7 @@ import threading
 SKILL_RESOURCES = {
     "skills/factorlab-data/SKILL.md": "factorlab/data_skill/SKILL.md",
     "skills/factorlab-data/references/daily-csv.md": "factorlab/data_skill/references/daily-csv.md",
+    "skills/factorlab-data/references/collector.md": "factorlab/data_skill/references/collector.md",
     **{f"skills/factorlab-{slug}/SKILL.md": f"factorlab/layer_skills/factorlab-{slug}/SKILL.md"
        for slug in ("factors", "models", "strategies", "replay")},
 }

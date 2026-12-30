@@ -11,11 +11,11 @@ import { fileURLToPath } from 'node:url'
 // @ts-expect-error node builtins are provided by the test runner
 import { dirname, join } from 'node:path'
 import Catalog from '../Catalog.vue'
-import { get } from '../api'
+import { command, get } from '../api'
 import { setLocale } from '../studio/i18n'
 import type { ProductionMeta } from './types'
 
-vi.mock('../api', () => ({ get: vi.fn() }))
+vi.mock('../api', () => ({ get: vi.fn(), command: vi.fn() }))
 vi.mock('element-plus/es/components/pagination/style/css', () => ({}))
 enableAutoUnmount(afterEach)
 
@@ -26,6 +26,7 @@ const F = sha('f')
 const S = sha('s')
 const R = sha('9')
 const Y = sha('7')
+const B = sha('b')
 
 const artifacts = [
   { name: 'prices', kind: 'dataset', version: '1.0', release_sha256: A, tables: ['bars', 'sessions', 'membership'] },
@@ -75,6 +76,7 @@ beforeEach(() => {
   setLocale('zh-CN')
   production = meta()
   tableAnswer = tableFor('bars')
+  vi.mocked(command).mockReset().mockRejectedValue(new Error('unexpected command'))
   vi.mocked(get).mockReset().mockImplementation(async (path: string) => {
     const url = new URL(path, 'https://fixture.invalid')
     const q = url.searchParams
@@ -301,4 +303,34 @@ it('lays out the preview toolbar as a grid with filter before the action buttons
   expect(source).toMatch(/\.edit-action\s*\{[^}]*color:\s*#6cebd7/s)
   expect(source).toMatch(/@media\s*\(max-width:\s*650px\)\s*\{[\s\S]*?\.field-search\s*\{[^}]*grid-column:\s*1\/-1[^}]*grid-row:\s*2/s)
   expect(source).toMatch(/@media\s*\(max-width:\s*650px\)\s*\{[\s\S]*?\.preview-actions\s*\{[^}]*grid-column:\s*2/s)
+})
+
+it('passes production revision to SourceLibrary so transfer previews use the run context', async () => {
+  const ref = { source_id: A, script_sha256: D, collected: false,
+    spec: { provider: 'yfinance', symbol: 'QQQ', days: 10, unit: 'sessions', interval: '1d' } }
+  production = { ...meta({ revision: 9 }), run_id: 'run-catalog', sources: [ref] } as ProductionMeta
+  const { wrapper } = await mountCatalog()
+  const library = wrapper.get('[data-source-library]')
+  vi.mocked(get).mockResolvedValueOnce({ ...ref, script: 'import yfinance', collector: null } as never)
+  await library.get('[data-saved-source]').trigger('click')
+  await flushPromises()
+  vi.mocked(command).mockResolvedValueOnce({
+    ok: true, status: 'collector_ready', answer: 'COLLECTOR_READY',
+    preview: {
+      kind: 'collector', draft_id: 'e'.repeat(64), revision: 7, legacy_pin: A, pin: B,
+      spec: {
+        version: 1, provider: 'yfinance', title: 'Legacy QQQ quotes', description: 'desc',
+        dependencies: [], table: 'qqq_daily', columns: [{ name: 'day', type: 'TEXT' }],
+        keys: ['day'], time_column: 'day', expected_rows: 10,
+      },
+      script: 'def collect():\n    return []\n', script_sha256: D,
+      script_path: `production/collectors/${B}/collect.py`,
+      command: `.venv/bin/python -I -m factorlab collect ${B}`,
+    },
+  } as never)
+  await library.get('[data-transfer-preview]').trigger('click')
+  await flushPromises()
+  expect(command).toHaveBeenCalledTimes(1)
+  expect(vi.mocked(command).mock.calls[0].slice(0, 2)).toEqual(['production', 'preview_transfer_source'])
+  expect(vi.mocked(command).mock.calls[0][2]).toEqual({ run_id: 'run-catalog', revision: 9, pin: A })
 })

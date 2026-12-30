@@ -43,7 +43,7 @@ const CODE_TEXT: Record<string, Pair> = {
   STALE_REVISION: pair('版本已发生变化。请重新生成草稿后再保存。', 'The version has changed. Generate a new draft before saving.'),
   PRODUCTION_INPUT_INVALID: pair('输入格式无效，请检查文本与附件内容。', 'The input is invalid. Check the message and attachments.'),
   PRODUCTION_FILES_REQUIRED: pair('还需要 CSV 文件：sessions.csv、membership.csv、bars.csv。', 'CSV files are required: sessions.csv, membership.csv and bars.csv.'),
-  PRODUCTION_SCOPE: pair('当前操作不在支持范围内，或数据语义与基线不一致。', 'This operation is outside the supported scope or conflicts with the baseline.'),
+  PRODUCTION_SCOPE: pair('当前操作不在支持范围内，或数据语义与基线不一致。请刷新并核对当前项目。', 'This operation is outside the supported scope or conflicts with the baseline. Refresh and check the current project.'),
   PRODUCTION_UNKNOWN: pair('调用结果尚未确认。请先核对操作记录与数据中心版本列表，不要重复提交。', 'The call outcome is not confirmed. Check the activity log and Data center release list; do not resubmit.'),
   PRODUCTION_SKILL_UNAVAILABLE: pair('数据生成 Skill 不可用或摘要校验失败，无法进入对话。', 'The data generation Skill is unavailable or its digest check failed; chat production is blocked.'),
   PRODUCTION_INVALID_DRAFT: pair('草稿已失效，请重新生成后再保存。', 'The draft is no longer valid. Generate it again before saving.'),
