@@ -106,3 +106,36 @@ artifacts/
 | `PROJECT_CONFLICT`、`PROJECT_CHANGED` | 停止旧服务，在正确的项目目录确认修改并重跑 |
 | `STUDIO_BUSY` | 同一运行已有 Studio 占用单写锁。先关闭旧服务，换端口无法启动第二个写入者 |
 | `PORT_UNAVAILABLE` | 用 `--port` 选择空闲回环端口 |
+
+### 停服恢复一条旧来源定义
+
+适用于[旧来源定义恢复契约](contract.md#旧来源定义恢复)指定的旧 wheel。以下命令在普通业务项目根运行，也可用 `--project DIR` 指明同一实际根。使用该项目自己的解释器和可信框架源码。先关闭 Studio 与所有写者，备份完整项目、原环境、wheel 和锁。不要移动、克隆或重建项目根，不要改动旧运行或旧状态库。
+
+1. **换包前**用原环境核验并生成见证。将第二条命令中的路径替换成已审阅的新框架源码路径。将输出独立保存在项目外可信位置，按来源 ID 和 unit 选择一条，保留其 `preview` 命令。没有见证时请停止，不能事后从旧库补发。
+
+   ```sh
+   .venv/bin/python -I -m factorlab verify
+   .venv/bin/python -I /path/to/framework/factorlab/production/restore_source.py --prepare
+   ```
+
+2. 在同一项目按业务仓 README 的新环境恢复方法换装已核对的新 wheel，同步更新 `.factorlab/` 内的包、`framework-wheel.sha256`、版本声明和适用的依赖锁，保留旧环境备份。确认业务代码和输入可信，再运行以下命令。新运行独立保存，旧运行继续按原框架验证。打开 Studio 初始化新状态库，随后按 Ctrl+C 关闭。
+
+   ```sh
+   .venv/bin/python -I -m factorlab check
+   .venv/bin/python -I -m factorlab run
+   .venv/bin/python -I -m factorlab verify
+   ./start.sh
+   ```
+
+3. 执行留存的 `preview` 命令。核对新旧运行 ID、来源、脚本摘要和天数单位，`calendar` 表示自然日，`sessions` 表示交易日。取消时到此停止。确认恢复时只执行预览返回的完整 `confirm_command`，包含 `--confirm --target`。命令格式如下，占位参数均使用输出原值。
+
+   ```sh
+   .venv/bin/python -I -m factorlab.production.restore_source --from-run OLD --source-id ID --proof PROOF
+   .venv/bin/python -I -m factorlab.production.restore_source --from-run OLD --source-id ID --proof PROOF --confirm --target TARGET
+   ```
+
+4. 回执丢失可重试原确认命令。遇到 `RESTORE_INIT_REQUIRED`，先启动当前 Studio 一次并关闭。遇到 `RESTORE_REJECTED`，检查是否停服、版本与见证是否一致、是否有写者或副文件、目标是否变化。勿删除副文件或编辑回执。目标变化后重新预览，无法证明旧状态连续时停止。恢复后重新打开数据中心核对未采集定义和原下载内容。如需项目脚本，另行预览完整代码、来源、依赖与联网要求并显式确认转存。恢复与转存都不执行采集。
+
+参数来源与 `--help` 一致。预览的 `--from-run`、`--source-id`、`--proof` 分别来自升级前同一条 `--prepare` 输出的 `from_run`、`source_id`、`proof`。确认的 `--target` 只取自当前预览输出的 `confirm_command`。同一目标的并发请求可能因锁忙被拒绝，停写后重试原命令可取回已提交的回执。
+
+**硬中断后发现副文件时先停止恢复。** 关闭 Studio 和写入进程，保留数据库与同目录的 `-journal`、`-wal`、`-shm` 等全部副文件，整组备份并保持文件名和相对位置。不要删除、拆分或手工拼接，也不要用空库覆盖。若涉及当前目标库，先由维护者在隔离备份副本上用匹配版本的 SQLite 正常打开，验证自动日志恢复和完整性。确认备份可用后，才在授权下对原目标库执行同样的正常恢复并关闭。确认完整性检查仅返回一条 `ok`、无残留副文件，再核对当前运行、来源及回执。已提交则无需再导入，未提交则重新预览。若涉及旧库、见证不匹配、恢复失败或副文件仍在，保留现场并停止，交由维护者核查，不得修改旧库来绕过见证。

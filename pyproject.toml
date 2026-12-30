@@ -30,6 +30,7 @@ packages = ["factorlab"]
 "frontend/dist" = "factorlab/web/studio_dist"
 "skills/factorlab-data/SKILL.md" = "factorlab/data_skill/SKILL.md"
 "skills/factorlab-data/references/daily-csv.md" = "factorlab/data_skill/references/daily-csv.md"
+"skills/factorlab-data/references/collector.md" = "factorlab/data_skill/references/collector.md"
 "skills/factorlab-factors/SKILL.md" = "factorlab/layer_skills/factorlab-factors/SKILL.md"
 "skills/factorlab-models/SKILL.md" = "factorlab/layer_skills/factorlab-models/SKILL.md"
 "skills/factorlab-strategies/SKILL.md" = "factorlab/layer_skills/factorlab-strategies/SKILL.md"

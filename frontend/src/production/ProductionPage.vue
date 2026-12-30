@@ -19,7 +19,16 @@ import { modelDisplayLabel } from '../studio/chat-model-display'
 import ProductionMotif from './ProductionMotif.vue'
 import ProductionPreview from './ProductionPreview.vue'
 import SourcePlanCard from './SourcePlanCard.vue'
+import CollectorPreviewCard from './CollectorPreviewCard.vue'
 import SuggestionChips from './SuggestionChips.vue'
+import { collectorErrorCode, collectorErrorPair, isCollectorDraftInvalidatingError, saveCollector } from './collectors'
+import {
+  beginCollectorGenerate, beginCollectorSave, collectorSaveAllowed,
+  createCollectorFlowState, invalidateCollectorFlow, resolveCollectorGenerate, resolveCollectorSave,
+  saveRouteFor,
+} from './collector-flow'
+import type { CollectorFlowState, CollectorSaveResult } from './collector-flow'
+import type { CollectorPreview } from './collector-types'
 import {
   ATTACHMENT_LIMITS, MAX_MESSAGE, SOURCE_KEYS,
   answerPair, attachmentErrorPair, attachmentSizeText,
@@ -45,13 +54,14 @@ interface UserMessage {
 interface AssistantMessage {
   id: number
   kind: 'assistant'
-  status: 'working' | 'ready' | 'source_ready' | 'clarify' | 'cancelled' | 'error' | 'stopped'
+  status: 'working' | 'ready' | 'source_ready' | 'collector_ready' | 'clarify' | 'cancelled' | 'error' | 'stopped'
   model: ModelChoice
   answer?: string
   errorCode?: string
   errorFallback?: string
   draft?: Preview
   plan?: SourceDraft
+  collector?: CollectorPreview
   draftCurrent?: boolean
 }
 type ChatMessage = UserMessage | AssistantMessage
@@ -82,6 +92,8 @@ const busy = ref(false)
 const saving = ref(false)
 const draft = ref<Preview | null>(null)
 const sourceDraft = ref<SourceDraft | null>(null)
+const collectorDraft = ref<CollectorPreview | null>(null)
+const collectorFlow = ref<CollectorFlowState>(createCollectorFlowState())
 const lastDraftId = ref('')
 const lastDraftPreview = ref<Preview | null>(null)
 const picker = ref<'' | 'source' | 'model'>('')
@@ -130,6 +142,22 @@ function pairText(code: string, fallback?: string): string {
   const pair = codePair(code)
   if (pair) return t(...pair)
   return fallback && fallback !== code ? fallback : code
+}
+function collectorPairText(code: string): string {
+  return t(...collectorErrorPair(code))
+}
+function applyCollectorFlow(next: CollectorFlowState) {
+  collectorFlow.value = next
+  collectorDraft.value = next.draft
+}
+function collectorSaveResult(error: unknown): CollectorSaveResult {
+  if (error instanceof CommandNotice) {
+    return error.kind === 'unknown'
+      ? { kind: 'error', code: 'PRODUCTION_UNKNOWN' }
+      : { kind: 'error', code: 'CANCELLED_NO_SUBMIT' }
+  }
+  const code = errorCode(error, 'INVALID_RESPONSE')
+  return { kind: 'error', code }
 }
 function alertText(alert: AlertState): string {
   const base = pairText(alert.code, alert.fallback)
@@ -188,7 +216,8 @@ const suggestions = computed<SuggestionItem[]>(() => suggestionDefinitions(mode.
 const canSend = computed(() => !busy.value && !saving.value && input.value.trim().length > 0)
 const pageTitle = computed(() => mode.value === 'edit' ? t('AI 修改', 'AI edit') : t('新建行情数据', 'New market data'))
 const allChecksPassed = computed(() => draft.value ? previewAllChecksPassed(draft.value) : false)
-const canSave = computed(() => (allChecksPassed.value || !!sourceDraft.value) && !busy.value && !saving.value)
+const canSave = computed(() =>
+  ((allChecksPassed.value || !!sourceDraft.value || collectorSaveAllowed(collectorFlow.value)) && !busy.value && !saving.value))
 const activeModal = computed(() =>
   previewDialog.value ? 'preview' : saveDialogOpen.value ? 'save'
     : skillOpen.value ? 'skill' : resetOpen.value ? 'reset' : null)
@@ -203,7 +232,9 @@ const modalTitle = computed(() => {
     const prefix = previewDialog.value.kind === 'draft' ? t('草稿', 'Draft') : t('原始版本', 'Original version')
     return `${prefix} · ${item.name} · ${item.version}`
   }
-  if (saveDialogOpen.value) return sourceDraft.value ? t('保存数据源', 'Save data source') : t('保存为新版本', 'Save as new version')
+  if (saveDialogOpen.value) {
+    return (sourceDraft.value || collectorDraft.value) ? t('保存数据源', 'Save data source') : t('保存为新版本', 'Save as new version')
+  }
   if (skillOpen.value) return t('数据生成 Skill', 'Data generation skill')
   if (resetOpen.value) return t('重新开始对话？', 'Restart conversation?')
   return ''
@@ -238,6 +269,9 @@ function answerText(message: AssistantMessage): string {
   if (message.status === 'source_ready') return message.draftCurrent
     ? t('已生成采集方案。请核对标的和时间范围，保存后可下载脚本。', 'Review the symbol and date window. Save the source to download its script.')
     : t('此采集方案已失效。', 'This collection plan is no longer current.')
+  if (message.status === 'collector_ready') return message.draftCurrent
+    ? t('已生成采集脚本草稿。请核对来源、脚本和依赖，保存后写入 production/collectors/<id>/collect.py，由你在本机终端运行 factorlab collect。', 'Review the source, script and dependencies. After saving, the script is placed at production/collectors/<id>/collect.py and you run factorlab collect in your local terminal.')
+    : t('此采集脚本草稿已失效。', 'This collector draft is no longer current.')
   if (message.status === 'ready') {
     const preview = message.draft
     if (!preview) return raw && raw !== 'PRODUCTION_READY' ? raw : ''
@@ -305,6 +339,7 @@ function clearModals() {
 function resetState() {
   composing = false
   sourceDraft.value = null
+  applyCollectorFlow(createCollectorFlowState())
   busy.value = false
   activeInflight = null
   saving.value = false
@@ -314,6 +349,7 @@ function resetState() {
   input.value = ''
   messages.value = []
   draft.value = null
+  applyCollectorFlow(createCollectorFlowState())
   lastDraftId.value = ''
   lastDraftPreview.value = null
   picker.value = ''
@@ -420,6 +456,7 @@ onBeforeUnmount(() => {
   disposed = true
   pageToken++
   formEpoch++
+  applyCollectorFlow(invalidateCollectorFlow(collectorFlow.value, source.value))
   if (activeInflight) activeInflight.cancelled = true
   activeInflight = null
   document.removeEventListener('keydown', onDocumentKeydown)
@@ -437,6 +474,7 @@ watch(() => [route.path, route.query.mode, route.query.release] as const, (next,
 function invalidateDraft(clearPrior = false) {
   draft.value = null
   sourceDraft.value = null
+  applyCollectorFlow(invalidateCollectorFlow(collectorFlow.value, source.value))
   for (const message of messages.value) {
     if (message.kind === 'assistant' && message.draftCurrent) message.draftCurrent = false
   }
@@ -552,7 +590,7 @@ function toggleSource() {
   })
 }
 watch(input, () => {
-  if (draft.value || sourceDraft.value) invalidateDraft(false)
+  if (draft.value || sourceDraft.value || collectorDraft.value) invalidateDraft(false)
 })
 
 function readFileBytes(file: File): Promise<Uint8Array> {
@@ -703,6 +741,7 @@ async function dispatchGenerate(
   commandId: string,
 ) {
   invalidateDraft(false)
+  applyCollectorFlow(beginCollectorGenerate(collectorFlow.value))
   pageAlert.value = null
   input.value = ''
   busy.value = true
@@ -721,6 +760,26 @@ async function dispatchGenerate(
     activeInflight = null
     busy.value = false
     const target = messages.value.find(item => item.kind === 'assistant' && item.id === assistantMessage.id) as AssistantMessage | undefined
+    const generation = collectorFlow.value.generation
+    const resolved = resolveCollectorGenerate(collectorFlow.value, raw, sourceKey, generation)
+    if (resolved.result === 'stale') return
+    if (resolved.result === 'applied') {
+      applyCollectorFlow(resolved.state)
+      if (target) {
+        target.status = 'collector_ready'
+        target.collector = resolved.state.draft ?? undefined
+        target.draftCurrent = true
+      }
+      scrollThreadToBottom()
+      return
+    }
+    if (resolved.result === 'error') {
+      applyCollectorFlow(resolved.state)
+      if (target) { target.status = 'error'; target.errorCode = resolved.state.errorCode ?? 'INVALID_RESPONSE' }
+      restoreInput(payload.message)
+      scrollThreadToBottom()
+      return
+    }
     const result = parseGenerateResult(raw)
     if (!result || (result.status === 'source_ready' && sourceKey !== 'auto')) {
       if (target) { target.status = 'error'; target.errorCode = 'INVALID_RESPONSE' }
@@ -780,8 +839,9 @@ async function dispatchGenerate(
       scrollThreadToBottom()
       return
     }
-    const code = errorCode(error, 'INVALID_REQUEST')
-    const fallback = errorMessage(error)
+    const rawCode = errorCode(error)
+    const code = sourceKey === 'auto' && !codePair(rawCode) ? collectorErrorCode(error) : rawCode
+    const fallback = sourceKey === 'auto' ? collectorPairText(code) : errorMessage(error)
     if (target) { target.status = 'error'; target.errorCode = code; target.errorFallback = fallback }
     restoreInput(payload.message)
     if (code === 'PRODUCTION_UNKNOWN') {
@@ -846,7 +906,67 @@ function openSaveDialog() {
   previewDialog.value = null
   saveDialogOpen.value = true
 }
+async function confirmSaveCollector(collector: CollectorPreview) {
+  if (!canSave.value || !saveDialogOpen.value || !meta.value) return
+  if (!collectorFlow.value.draft || collectorFlow.value.draft.pin !== collector.pin) return
+  const started = beginCollectorSave(collectorFlow.value, meta.value.run_id)
+  if (!started.request) return
+  applyCollectorFlow(started.state)
+  const epoch = pageToken
+  saving.value = true
+  saveError.value = null
+  try {
+    const summary = await saveCollector(asStrictPayload(started.request.payload), uuid())
+    if (disposed || epoch !== pageToken || started.request.generation !== collectorFlow.value.saveGeneration) return
+    const resolved = resolveCollectorSave(collectorFlow.value, started.request.generation, { kind: 'success', pin: summary.pin })
+    applyCollectorFlow(resolved)
+    if (resolved.status !== 'saved' || !resolved.savedPin) {
+      saveDialogOpen.value = false
+      pageAlert.value = { kind: 'error', code: 'INVALID_RESPONSE' }
+      return
+    }
+    const route = saveRouteFor('collector', resolved.savedPin)
+    if (!route) {
+      saveDialogOpen.value = false
+      pageAlert.value = { kind: 'error', code: 'INVALID_RESPONSE' }
+      return
+    }
+    saveDialogOpen.value = false
+    void queryClient.invalidateQueries({ queryKey: ['production'] })
+    await router.push(route)
+  } catch (error) {
+    if (disposed || epoch !== pageToken || started.request.generation !== collectorFlow.value.saveGeneration) return
+    if (error instanceof CommandNotice && error.kind === 'unknown') {
+      const resolved = resolveCollectorSave(collectorFlow.value, started.request.generation, { kind: 'error', code: 'PRODUCTION_UNKNOWN' })
+      applyCollectorFlow(resolved)
+      saveDialogOpen.value = false
+      pageAlert.value = { kind: 'unknown', code: 'PRODUCTION_UNKNOWN', status: error.status }
+      return
+    }
+    const resolved = resolveCollectorSave(collectorFlow.value, started.request.generation, collectorSaveResult(error))
+    const code = resolved.errorCode ?? 'INVALID_RESPONSE'
+    if (resolved.draft) {
+      applyCollectorFlow(resolved)
+      saveError.value = { code }
+      return
+    }
+    saveDialogOpen.value = false
+    invalidateDraft(true)
+    pageAlert.value = { kind: 'error', code, fallback: collectorPairText(code) }
+    if (code === 'STALE_REVISION') void refreshProductionMeta()
+  } finally {
+    saving.value = false
+  }
+}
+function asStrictPayload(payload: { run_id: string; draft_id: string; revision: number; pin: string }) {
+  return { run_id: payload.run_id, draft_id: payload.draft_id, revision: payload.revision, pin: payload.pin }
+}
 async function confirmSave() {
+  const collector = collectorDraft.value
+  if (collector) {
+    await confirmSaveCollector(collector)
+    return
+  }
   const plan = sourceDraft.value
   const candidate = plan ?? draft.value
   if (!canSave.value || !saveDialogOpen.value || !meta.value || !candidate) return
@@ -894,20 +1014,16 @@ async function confirmSave() {
       }
       return
     }
-    const code = errorCode(error, 'INVALID_REQUEST')
-    const fallback = errorMessage(error)
+    const code = plan ? collectorErrorCode(error) : errorCode(error, 'INVALID_REQUEST')
+    const fallback = plan ? collectorPairText(code) : errorMessage(error)
     if (code === 'PRODUCTION_UNKNOWN') {
       saveDialogOpen.value = false
       pageAlert.value = { kind: 'unknown', code: 'PRODUCTION_UNKNOWN' }
-    } else if (code === 'STALE_REVISION') {
+    } else if (isCollectorDraftInvalidatingError(code)) {
       saveDialogOpen.value = false
       invalidateDraft(true)
       pageAlert.value = { kind: 'error', code, fallback }
-      void refreshProductionMeta()
-    } else if (code === 'PRODUCTION_INVALID_DRAFT') {
-      saveDialogOpen.value = false
-      invalidateDraft(true)
-      pageAlert.value = { kind: 'error', code, fallback }
+      if (code === 'STALE_REVISION') void refreshProductionMeta()
     } else {
       saveError.value = { code, fallback }
     }
@@ -942,6 +1058,7 @@ function resetConversation() {
 }
 function confirmReset() {
   sourceDraft.value = null
+  applyCollectorFlow(createCollectorFlowState())
   composing = false
   resetConversation()
 }
@@ -1106,6 +1223,13 @@ function onPromptKeydown(event: KeyboardEvent) {
                       </button>
                     </div>
                   </SourcePlanCard>
+                  <CollectorPreviewCard v-if="message.status==='collector_ready' && message.draftCurrent && message.collector" :preview="message.collector">
+                    <div class="summary-actions">
+                      <button class="btn primary" type="button" data-save-collector :disabled="!canSave" @click="openSaveDialog">
+                        {{ t('保存数据源', 'Save data source') }}
+                      </button>
+                    </div>
+                  </CollectorPreviewCard>
                   <div v-if="message.status==='ready' && message.draft && message.draftCurrent" class="summary-card">
                     <div class="headline">
                       <h3><Database :size="17" aria-hidden="true"/>{{ message.draft.name }} <small>{{ summaryVersion(message.draft) }}</small></h3>
@@ -1226,7 +1350,7 @@ function onPromptKeydown(event: KeyboardEvent) {
                     <code>{{ item.name }}</code>
                     <span>{{ item.headers.join(', ') || '—' }} · {{ item.rows }} {{ t('条记录', 'rows') }}</span>
                   </div>
-                  <p v-if="scope.contextRows !== null">{{ t('当前行情仅提供字段与计数', 'Only field names and counts from current market data') }} · {{ scope.contextFields.join(', ') }} · {{ scope.contextRows }} {{ t('条已有记录', 'existing rows') }}</p>
+                  <p v-if="scope.contextRows !== null">{{ t('当前行情仅提供字段与计数，规划提示会说明本地核验的可用操作', 'Only field names and counts from current market data, with locally verified operations in the planning instructions') }} · {{ scope.contextFields.join(', ') }} · {{ scope.contextRows }} {{ t('条已有记录', 'existing rows') }}</p>
                   <p v-if="scope.noteCount">{{ t('本地字段映射', 'Local field mapping') }} · {{ scope.noteCount }} {{ t('份，仅在本机处理', 'file(s), processed locally only') }}</p>
                   <p v-if="scope.prior">{{ t('上次受控配方（仅设置与计数，不含样例或历史原文）', 'Previous controlled recipe (settings and counts only)') }} · {{ scope.prior.name }} {{ scope.prior.version }} · {{ scope.prior.days }} {{ t('个交易日', 'sessions') }} · {{ scope.prior.symbols }} {{ t('个标的', 'symbols') }} · {{ scope.prior.rows }} {{ t('条行情', 'rows') }}</p>
                   <p v-else>{{ t('本轮未附带上次配方', 'No prior recipe attached') }}</p>
@@ -1266,7 +1390,12 @@ function onPromptKeydown(event: KeyboardEvent) {
           <div v-else-if="activeModal==='save' && sourceDraft" class="save-dialog">
             <p class="lead">{{ t('仅保存数据源定义，不会联网采集，也不会改变当前行情或研究。', 'Save the definition only. This will not fetch data or change current prices or studies.') }}</p>
             <SourcePlanCard :plan="sourceDraft" />
-            <p v-if="saveError" class="negative" role="alert">{{ pairText(saveError.code, saveError.fallback) }} · {{ saveError.code }}</p>
+            <p v-if="saveError" class="negative" role="alert">{{ collectorPairText(saveError.code) }} · {{ saveError.code }}</p>
+          </div>
+          <div v-else-if="activeModal==='save' && collectorDraft" class="save-dialog">
+            <p class="lead">{{ t('仅保存采集脚本定义，不会联网采集，也不会改变当前行情或研究。保存后由你在本机终端自行运行 factorlab collect。', 'Save the collector definition only. This will not fetch data or change current prices or studies. After saving, run the printed command yourself in a local terminal.') }}</p>
+            <CollectorPreviewCard :preview="collectorDraft" />
+            <p v-if="saveError" class="negative" role="alert">{{ collectorPairText(saveError.code) }} · {{ saveError.code }}</p>
           </div>
           <div v-else-if="activeModal==='save'" class="save-dialog">
             <p class="lead">{{ draftBaseline
@@ -1303,9 +1432,9 @@ function onPromptKeydown(event: KeyboardEvent) {
               <li>{{t('读取随包日频数据规则与 CSV 契约。','Read the bundled daily data rules and CSV contract.')}}</li>
               <li>{{t('由受控流程准备或修订生产规则，并检查 DailyData 输入。','Prepare or revise production rules in the controlled flow and check DailyData inputs.')}}</li>
               <li>{{t('生成行情时，核对数据差异、SQLite 快照和发布清单后再确认保存。','For prices, review the data changes, SQLite snapshot and release manifest before saving.')}}</li>
-              <li>{{t('新建 yfinance 数据源时，核对标的、时间范围和采集脚本。保存数据源定义不会联网采集。','For a yfinance source, review the symbol, period and collection script. Saving a source definition does not fetch market data.')}}</li>
+              <li>{{t('新建任意数据来源的采集脚本时，核对来源、采集脚本和依赖；保存后脚本写入 production/collectors/<id>/collect.py，由你在本机终端运行 factorlab collect。','For a collector from any data source, review the source, collection script and dependencies. Saving places the script at production/collectors/<id>/collect.py; run factorlab collect in your local terminal yourself.')}}</li>
             </ol>
-            <p class="notice-copy">{{t('模型只能返回受控的数据源定义、结构化配方或澄清问题。脚本由本地模板生成。本页不提供网页采集、定时任务和自由修改仓库的功能，不执行采集脚本、SQL 或任意 Python。','Models can only return a supported source definition, a structured recipe or a question. Local templates generate the scripts. This page cannot scrape websites, schedule tasks, edit the repository or execute collectors, SQL or arbitrary Python.')}}</p>
+            <p class="notice-copy">{{t('保存数据源定义不会联网采集。模型仅可返回受控的采集脚本草稿、旧版数据源定义、结构化配方或澄清问题。采集脚本草稿由你确认保存后写入仓库，并由你在本机终端运行；本页不会联网采集，也不提供网页采集、定时任务和自由修改仓库的功能，不执行采集脚本、SQL 或任意 Python。','Saving a source definition does not fetch data. Models may only return a controlled collector draft, a legacy source definition, a structured recipe or a clarifying question. A collector draft is written to the repository only after you confirm saving, and you run it from a local terminal; this page does not fetch data or scrape websites for you, cannot schedule tasks or edit the repository, and does not execute collectors, SQL or arbitrary Python.')}}</p>
           </div>
 
           <div v-else-if="activeModal==='reset'" class="reset-dialog">
@@ -1319,7 +1448,8 @@ function onPromptKeydown(event: KeyboardEvent) {
         </footer>
         <footer v-else-if="activeModal==='save'">
           <button type="button" class="btn" :disabled="saving" @click="closeModal">{{t('取消','Cancel')}}</button>
-          <button type="button" class="btn primary" :data-confirm-source="sourceDraft ? '' : undefined" :disabled="!canSave" :aria-busy="saving" @click="confirmSave">
+          <button type="button" class="btn primary" :data-confirm-source="sourceDraft ? '' : undefined"
+            :data-confirm-collector="collectorDraft ? '' : undefined" :disabled="!canSave" :aria-busy="saving" @click="confirmSave">
             <LoaderCircle v-if="saving" :size="15" class="spin" aria-hidden="true"/>{{t('确认保存','Confirm save')}}
           </button>
         </footer>

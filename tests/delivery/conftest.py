@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def source(path):
     for item in ("factorlab", "frontend", "scripts", "skills/factorlab-init/scripts", "demo",
                  "skills/factorlab-data/SKILL.md", "skills/factorlab-data/references/daily-csv.md",
+                 "skills/factorlab-data/references/collector.md",
                  "skills/factorlab-factors/SKILL.md", "skills/factorlab-models/SKILL.md",
                  "skills/factorlab-strategies/SKILL.md", "skills/factorlab-replay/SKILL.md",
                  "pyproject.toml", "uv.lock", ".gitignore", "README.md"):

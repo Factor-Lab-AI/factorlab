@@ -2,6 +2,7 @@
 
 import copy
 import json
+from pathlib import Path
 
 import pytest
 from test_l1_authoring import as_files, boot, post, request, save
@@ -27,6 +28,14 @@ def test_skill_must_be_project_packaged_and_digest_checked(tmp_path, monkeypatch
     with pytest.raises(ValueError, match="PRODUCTION_SKILL_UNAVAILABLE"):
         inputs.skill()
     (root / "references/daily-csv.md").write_text(normal["fields"])
+    try:
+        inputs.skill()
+        missing_collector_rejected = False
+    except ValueError as error:
+        missing_collector_rejected = str(error) == "PRODUCTION_SKILL_UNAVAILABLE"
+    assert missing_collector_rejected
+    source_root = Path(__file__).resolve().parents[3] / "skills/factorlab-data"
+    (root / "references/collector.md").write_bytes((source_root / "references/collector.md").read_bytes())
     assert inputs.skill() == normal
 
 

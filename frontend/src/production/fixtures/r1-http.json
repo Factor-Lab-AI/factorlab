@@ -1,0 +1,663 @@
+{
+  "meta": {
+    "run_id": "981624c0ee1c7f21b90c80e51b8a71b7511808cbd2ee5f9fa33665eb084ae863",
+    "base": "5e2aa84897e040c2b87f395712ea82c2a58a33a06d59ceb80932da2c8833d597",
+    "current": "5e2aa84897e040c2b87f395712ea82c2a58a33a06d59ceb80932da2c8833d597",
+    "revision": 0,
+    "calls_enabled": true,
+    "releases": [],
+    "sources": [],
+    "local": {
+      "name": "本地规则",
+      "provider": "LOCAL_RECIPE",
+      "mode": "local",
+      "description": "本机日频配方，不调用外部模型",
+      "installed": true,
+      "auth": "ready",
+      "revision": "ff9a51f6a9aa0a432f542eb3d205aa64b55f130003e0825aa6e8adcef1c88411",
+      "models": [
+        {
+          "id": "local-fast",
+          "efforts": [
+            "low",
+            "medium"
+          ]
+        },
+        {
+          "id": "local-review",
+          "efforts": [
+            "medium",
+            "high"
+          ]
+        }
+      ]
+    },
+    "skill": {
+      "name": "factorlab-data",
+      "sha256": "ff9a51f6a9aa0a432f542eb3d205aa64b55f130003e0825aa6e8adcef1c88411"
+    }
+  },
+  "collector_ready": {
+    "ok": true,
+    "status": "collector_ready",
+    "answer": "COLLECTOR_READY",
+    "preview": {
+      "kind": "collector",
+      "draft_id": "f8780554d6a10bc5cbed17ace32317521c9eae02c51de40c88560363a9569d2c",
+      "revision": 0,
+      "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+      "spec": {
+        "columns": [
+          {
+            "name": "day",
+            "type": "TEXT"
+          },
+          {
+            "name": "value",
+            "type": "REAL"
+          }
+        ],
+        "dependencies": [],
+        "description": "两条离线记录",
+        "expected_rows": 2,
+        "keys": [
+          "day"
+        ],
+        "provider": "Fixture",
+        "table": "quotes",
+        "time_column": "day",
+        "title": "样本",
+        "version": 1
+      },
+      "script": "def collect():\n    return [{\"day\":\"2026-01-02\",\"value\":1.5},{\"day\":\"2026-01-05\",\"value\":2.0}]\n",
+      "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+      "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+      "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+    }
+  },
+  "scope": {
+    "code": "PRODUCTION_SCOPE",
+    "message": "当前运行已变化，请刷新后重试。"
+  },
+  "invalid_draft": {
+    "code": "PRODUCTION_INVALID_DRAFT",
+    "message": "草稿不可保存。"
+  },
+  "conflict": {
+    "code": "REQUEST_CONFLICT",
+    "message": "请求与当前状态冲突"
+  },
+  "collector_saved": {
+    "ok": true,
+    "status": "collector_saved",
+    "answer": "COLLECTOR_SAVED",
+    "collector": {
+      "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+      "spec": {
+        "columns": [
+          {
+            "name": "day",
+            "type": "TEXT"
+          },
+          {
+            "name": "value",
+            "type": "REAL"
+          }
+        ],
+        "dependencies": [],
+        "description": "两条离线记录",
+        "expected_rows": 2,
+        "keys": [
+          "day"
+        ],
+        "provider": "Fixture",
+        "table": "quotes",
+        "time_column": "day",
+        "title": "样本",
+        "version": 1
+      },
+      "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+      "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+      "collected": false,
+      "status": "saved",
+      "last_attempt": null,
+      "latest": null,
+      "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+    }
+  },
+  "collector_detail": {
+    "spec": {
+      "columns": [
+        {
+          "name": "day",
+          "type": "TEXT"
+        },
+        {
+          "name": "value",
+          "type": "REAL"
+        }
+      ],
+      "dependencies": [],
+      "description": "两条离线记录",
+      "expected_rows": 2,
+      "keys": [
+        "day"
+      ],
+      "provider": "Fixture",
+      "table": "quotes",
+      "time_column": "day",
+      "title": "样本",
+      "version": 1
+    },
+    "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+    "script": "def collect():\n    return [{\"day\":\"2026-01-02\",\"value\":1.5},{\"day\":\"2026-01-05\",\"value\":2.0}]\n",
+    "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+    "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+    "status": "saved",
+    "collected": false,
+    "latest": null,
+    "last_attempt": null,
+    "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+  },
+  "integrity": {
+    "code": "ARTIFACT_UNAVAILABLE",
+    "message": "采集脚本或采集版本已损坏或不可读。"
+  },
+  "not_found": {
+    "code": "NOT_FOUND",
+    "message": "未找到采集脚本或采集版本。"
+  },
+  "source_ready": {
+    "ok": true,
+    "status": "source_ready",
+    "answer": "SOURCE_READY",
+    "preview": {
+      "source_id": "b49b0fa0d8c652342e983ab25a2bdc297f02e45cfcaacb5966f2d813b034c002",
+      "spec": {
+        "provider": "yfinance",
+        "symbol": "QQQ",
+        "interval": "1d",
+        "days": 10,
+        "unit": "calendar"
+      },
+      "script": "#!/usr/bin/env python3\n# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\n#     \"exchange-calendars>=4.6\",\n#     \"yfinance>=0.2.40\",\n# ]\n# ///\n\n\"\"\"Controlled FactorLab yfinance daily-bar collector (fixed template).\n\nWithout --collect this script only prints a notice: it imports no third-party\npackages and makes no network requests. With --collect it fetches one symbol's\ndaily bars from yfinance and writes a new local raw snapshot directory in the\ncurrent working directory. It never overwrites an existing directory and never\nregisters or publishes data to FactorLab research or L1.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport csv\nimport datetime as dt\nimport json\nimport math\nimport numbers\nimport shutil\nimport sys\nimport time\nfrom pathlib import Path\nfrom zoneinfo import ZoneInfo\n\nSYMBOL = \"QQQ\"\nDAYS = 10\nUNIT = \"calendar\"\nTIMEZONE = \"America/New_York\"\nEXCHANGE = \"XNYS\"\nTIMEOUT_SECONDS = 30\nSNAPSHOT_PREFIX = \"yfinance\"\nREQUIRED_COLUMNS = (\n    \"Open\", \"High\", \"Low\", \"Close\", \"Volume\", \"Dividends\", \"Stock Splits\",\n)\nBARS_HEADER = (\n    \"date\", \"open\", \"high\", \"low\", \"close\", \"volume\", \"dividends\", \"stock_splits\",\n)\nNEW_YORK = ZoneInfo(TIMEZONE)\nUSAGE = (\n    \"usage: yfinance_source.py [--help] [--collect]\\n\"\n    \"Controlled yfinance daily-bar collector for the embedded symbol, days and unit.\\n\"\n    \"Without --collect this script prints this notice and exits without importing\\n\"\n    \"yfinance or exchange-calendars and without using the network.\\n\"\n    \"With --collect it fetches one symbol's daily bars and writes a new local raw\\n\"\n    \"snapshot directory in the current working directory.\\n\"\n)\n\n\nclass _CollectError(Exception):\n    pass\n\n\ndef _fail(code):\n    raise _CollectError(code)\n\n\ndef _today_new_york():\n    return dt.datetime.now(NEW_YORK).date()\n\n\ndef _utc_stamp():\n    return time.strftime(\"%Y%m%dT%H%M%SZ\", time.gmtime())\n\n\ndef _utc_now():\n    return dt.datetime.now(dt.timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n\ndef _session_dates(calendar, start, end):\n    labels = calendar.sessions_in_range(start.isoformat(), end.isoformat())\n    dates = []\n    for label in labels:\n        if isinstance(label, dt.datetime):\n            dates.append(label.date())\n        elif isinstance(label, dt.date):\n            dates.append(label)\n        else:\n            _fail(\"SCHEMA_INVALID\")\n    return dates\n\n\ndef _expected_sessions(calendar, today, unit):\n    if unit == \"calendar\":\n        start = today - dt.timedelta(days=DAYS)\n        end = today - dt.timedelta(days=1)\n        sessions = _session_dates(calendar, start, end)\n        if not sessions:\n            _fail(\"INSUFFICIENT_DATA\")\n        return sessions\n    lookback = today - dt.timedelta(days=DAYS * 2 + 30)\n    end = today - dt.timedelta(days=1)\n    sessions = _session_dates(calendar, lookback, end)[-DAYS:]\n    if len(sessions) < DAYS:\n        _fail(\"INSUFFICIENT_DATA\")\n    return sessions\n\n\ndef _number(value):\n    if isinstance(value, bool) or not isinstance(value, numbers.Real):\n        _fail(\"VALUE_INVALID\")\n    number = float(value)\n    if not math.isfinite(number):\n        _fail(\"VALUE_INVALID\")\n    return number\n\n\ndef _volume(value):\n    if isinstance(value, bool):\n        _fail(\"VALUE_INVALID\")\n    if isinstance(value, numbers.Integral):\n        number = int(value)\n    elif isinstance(value, numbers.Real):\n        real = float(value)\n        if not math.isfinite(real) or not real.is_integer():\n            _fail(\"VALUE_INVALID\")\n        number = int(real)\n    else:\n        _fail(\"VALUE_INVALID\")\n    if number <= 0 or number >= 2**63:\n        _fail(\"VALUE_INVALID\")\n    return number\n\n\ndef _normalize_date(label):\n    if not isinstance(label, dt.datetime):\n        _fail(\"SCHEMA_INVALID\")\n    if label.tzinfo is not None:\n        label = label.astimezone(NEW_YORK)\n    return label.date()\n\n\ndef _validate_frame(frame, expected):\n    if not (\n        hasattr(frame, \"columns\")\n        and hasattr(frame, \"index\")\n        and hasattr(frame, \"iloc\")\n    ):\n        _fail(\"SCHEMA_INVALID\")\n    column_names = list(frame.columns)\n    if any(name not in column_names for name in REQUIRED_COLUMNS):\n        _fail(\"SCHEMA_INVALID\")\n    size = len(frame)\n    if size == 0:\n        _fail(\"INSUFFICIENT_DATA\")\n    dates = [_normalize_date(label) for label in frame.index]\n    if len(set(dates)) != len(dates):\n        _fail(\"DATE_DUPLICATE\")\n    if dates != sorted(dates):\n        _fail(\"DATE_UNORDERED\")\n    expected_set = set(expected)\n    actual_set = set(dates)\n    if actual_set - expected_set:\n        _fail(\"DATE_UNEXPECTED\")\n    if expected_set - actual_set:\n        _fail(\"DATE_MISSING\")\n    columns = {}\n    for name in REQUIRED_COLUMNS:\n        try:\n            values = frame[name].tolist()\n        except Exception:\n            _fail(\"SCHEMA_INVALID\")\n        if not isinstance(values, list) or len(values) != size:\n            _fail(\"SCHEMA_INVALID\")\n        columns[name] = values\n    rows = []\n    for position, session in enumerate(dates):\n        open_price = _number(columns[\"Open\"][position])\n        high = _number(columns[\"High\"][position])\n        low = _number(columns[\"Low\"][position])\n        close = _number(columns[\"Close\"][position])\n        if open_price <= 0.0 or high <= 0.0 or low <= 0.0 or close <= 0.0:\n            _fail(\"VALUE_INVALID\")\n        if (\n            high < low or high < open_price or high < close\n            or low > open_price or low > close\n        ):\n            _fail(\"VALUE_INVALID\")\n        volume = _volume(columns[\"Volume\"][position])\n        dividends = _number(columns[\"Dividends\"][position])\n        if dividends < 0.0:\n            _fail(\"VALUE_INVALID\")\n        splits = _number(columns[\"Stock Splits\"][position])\n        if splits < 0.0:\n            _fail(\"VALUE_INVALID\")\n        if splits not in (0.0, 1.0):\n            _fail(\"SPLIT_UNSUPPORTED\")\n        rows.append({\n            \"date\": session.isoformat(),\n            \"open\": open_price,\n            \"high\": high,\n            \"low\": low,\n            \"close\": close,\n            \"volume\": volume,\n            \"dividends\": dividends,\n            \"stock_splits\": splits,\n        })\n    return rows\n\n\ndef _fetch_frame():\n    try:\n        import exchange_calendars as xcals\n        import yfinance as yf\n    except Exception:\n        _fail(\"PROVIDER_UNAVAILABLE\")\n    today = _today_new_york()\n    try:\n        calendar = xcals.get_calendar(EXCHANGE)\n    except Exception:\n        _fail(\"PROVIDER_ERROR\")\n    expected = _expected_sessions(calendar, today, UNIT)\n    start_text = expected[0].isoformat()\n    end_text = (expected[-1] + dt.timedelta(days=1)).isoformat()\n    try:\n        frame = yf.Ticker(SYMBOL).history(\n            start=start_text,\n            end=end_text,\n            interval=\"1d\",\n            auto_adjust=False,\n            actions=True,\n            timeout=TIMEOUT_SECONDS,\n        )\n    except Exception:\n        _fail(\"PROVIDER_ERROR\")\n    return today, expected, start_text, end_text, frame\n\n\ndef _metadata(today, expected, start_text, end_text, row_count):\n    return {\n        \"schema_version\": 1,\n        \"snapshot_kind\": \"yfinance_daily_raw\",\n        \"provider\": \"yfinance\",\n        \"symbol\": SYMBOL,\n        \"request\": {\"days\": DAYS, \"unit\": UNIT},\n        \"query\": {\n            \"call\": \"Ticker(symbol).history\",\n            \"start\": start_text,\n            \"end_exclusive\": end_text,\n            \"interval\": \"1d\",\n            \"auto_adjust\": False,\n            \"actions\": True,\n            \"timeout_seconds\": TIMEOUT_SECONDS,\n            \"timezone\": TIMEZONE,\n        },\n        \"window\": {\n            \"calendar\": EXCHANGE,\n            \"today_new_york\": today.isoformat(),\n            \"first_session\": expected[0].isoformat(),\n            \"last_session\": expected[-1].isoformat(),\n            \"expected_sessions\": len(expected),\n            \"complete_days_only\": True,\n            \"excludes_today\": True,\n            \"end_exclusive\": True,\n        },\n        \"row_count\": row_count,\n        \"fields\": {\n            \"date\": \"trading session date in America/New_York (YYYY-MM-DD)\",\n            \"open\": \"provider raw session open, unadjusted\",\n            \"high\": \"provider raw session high, unadjusted\",\n            \"low\": \"provider raw session low, unadjusted\",\n            \"close\": \"provider raw session close, unadjusted\",\n            \"volume\": \"provider reported daily volume in shares (positive integer)\",\n            \"dividends\": \"provider cash dividend per share for the session, unadjusted\",\n            \"stock_splits\": \"provider split ratio; collection rejects ratios other than 0 or 1\",\n        },\n        \"semantics\": {\n            \"price_adjustment\": \"none (auto_adjust=False)\",\n            \"currency\": \"not supplied by provider response; use the ticker's quote currency\",\n            \"calendar\": EXCHANGE,\n            \"timezone\": TIMEZONE,\n            \"split_policy\": \"abort if any split ratio other than 0 or 1 appears in the window\",\n            \"suspension_policy\": \"abort on missing expected session or non-positive volume\",\n            \"no_imputation\": \"missing dates or values are never filled or adjusted\",\n        },\n        \"publication\": {\n            \"status\": \"local_raw_snapshot_only\",\n            \"registered_in_factorlab\": False,\n            \"l1_compatible\": False,\n            \"note\": \"Written to the user's run directory only; not published to FactorLab L1, databases, or research.\",\n        },\n        \"collected_at_utc\": _utc_now(),\n    }\n\n\ndef _create_snapshot_dir(base, stamp):\n    stem = f\"{SNAPSHOT_PREFIX}_{SYMBOL}_{stamp}\"\n    for attempt in range(1, 1001):\n        name = stem if attempt == 1 else f\"{stem}-{attempt}\"\n        candidate = base / name\n        try:\n            candidate.mkdir()\n        except FileExistsError:\n            continue\n        except OSError:\n            _fail(\"OUTPUT_WRITE_FAILED\")\n        return candidate\n    _fail(\"OUTPUT_EXISTS\")\n\n\ndef _write_snapshot(directory, rows, metadata):\n    with (directory / \"bars.csv\").open(\"x\", encoding=\"utf-8\", newline=\"\") as stream:\n        writer = csv.writer(stream, lineterminator=\"\\n\")\n        writer.writerow(BARS_HEADER)\n        for row in rows:\n            writer.writerow((\n                row[\"date\"],\n                repr(row[\"open\"]),\n                repr(row[\"high\"]),\n                repr(row[\"low\"]),\n                repr(row[\"close\"]),\n                str(row[\"volume\"]),\n                repr(row[\"dividends\"]),\n                repr(row[\"stock_splits\"]),\n            ))\n    with (directory / \"metadata.json\").open(\"x\", encoding=\"utf-8\", newline=\"\") as stream:\n        stream.write(json.dumps(metadata, indent=2, ensure_ascii=False) + \"\\n\")\n\n\ndef _collect():\n    today, expected, start_text, end_text, frame = _fetch_frame()\n    rows = _validate_frame(frame, expected)\n    metadata = _metadata(today, expected, start_text, end_text, len(rows))\n    directory = _create_snapshot_dir(Path.cwd(), _utc_stamp())\n    try:\n        _write_snapshot(directory, rows, metadata)\n    except Exception:\n        shutil.rmtree(directory, ignore_errors=True)\n        _fail(\"OUTPUT_WRITE_FAILED\")\n    print(f\"snapshot: {directory.name}\")\n    print(f\"rows: {len(rows)}\")\n    print(\"status: local raw snapshot only; not registered or published to FactorLab research/L1\")\n\n\ndef main(argv=None):\n    args = list(sys.argv[1:] if argv is None else argv)\n    if not args:\n        print(f\"Controlled yfinance collector for {SYMBOL} (days={DAYS}, unit={UNIT}).\")\n        print(\n            \"Nothing collected: no yfinance import, no exchange-calendars import \"\n            \"and no network without --collect.\"\n        )\n        print(\n            \"Run `python <file> --collect` or `uv run --script <file> --collect` \"\n            \"in a trusted environment.\"\n        )\n        return 0\n    if args in ([\"--help\"], [\"-h\"]):\n        print(USAGE.strip())\n        return 0\n    if args != [\"--collect\"]:\n        print(USAGE.strip(), file=sys.stderr)\n        return 2\n    try:\n        _collect()\n    except _CollectError as exc:\n        print(f\"ERROR: {exc}\", file=sys.stderr)\n        return 1\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+      "script_sha256": "8b98eb53e47540b2305555c6a680c2f7e1c17bfd945e987f43633f2b9e2cc898",
+      "collected": false,
+      "draft_id": "c3ea58643b9649a80656ed5d8976daa9776d5184a9b90ba538e04306eb4f35ad",
+      "digest": "6d20e14cc6fb5c47e37bf3998160d464600818a524c210cc695d7a1467df26a3"
+    }
+  },
+  "source_saved": {
+    "ok": true,
+    "source_id": "b49b0fa0d8c652342e983ab25a2bdc297f02e45cfcaacb5966f2d813b034c002",
+    "revision": 1
+  },
+  "legacy_meta": {
+    "run_id": "981624c0ee1c7f21b90c80e51b8a71b7511808cbd2ee5f9fa33665eb084ae863",
+    "base": "5e2aa84897e040c2b87f395712ea82c2a58a33a06d59ceb80932da2c8833d597",
+    "current": "5e2aa84897e040c2b87f395712ea82c2a58a33a06d59ceb80932da2c8833d597",
+    "revision": 1,
+    "calls_enabled": true,
+    "releases": [],
+    "sources": [
+      {
+        "source_id": "b49b0fa0d8c652342e983ab25a2bdc297f02e45cfcaacb5966f2d813b034c002",
+        "spec": {
+          "provider": "yfinance",
+          "symbol": "QQQ",
+          "interval": "1d",
+          "days": 10,
+          "unit": "calendar"
+        },
+        "script_sha256": "8b98eb53e47540b2305555c6a680c2f7e1c17bfd945e987f43633f2b9e2cc898",
+        "collected": false
+      }
+    ],
+    "local": {
+      "name": "本地规则",
+      "provider": "LOCAL_RECIPE",
+      "mode": "local",
+      "description": "本机日频配方，不调用外部模型",
+      "installed": true,
+      "auth": "ready",
+      "revision": "ff9a51f6a9aa0a432f542eb3d205aa64b55f130003e0825aa6e8adcef1c88411",
+      "models": [
+        {
+          "id": "local-fast",
+          "efforts": [
+            "low",
+            "medium"
+          ]
+        },
+        {
+          "id": "local-review",
+          "efforts": [
+            "medium",
+            "high"
+          ]
+        }
+      ]
+    },
+    "skill": {
+      "name": "factorlab-data",
+      "sha256": "ff9a51f6a9aa0a432f542eb3d205aa64b55f130003e0825aa6e8adcef1c88411"
+    }
+  },
+  "stale": {
+    "code": "STALE_REVISION",
+    "message": "草稿修订已过期，请重新生成。"
+  },
+  "legacy_before": {
+    "source_id": "b49b0fa0d8c652342e983ab25a2bdc297f02e45cfcaacb5966f2d813b034c002",
+    "spec": {
+      "provider": "yfinance",
+      "symbol": "QQQ",
+      "interval": "1d",
+      "days": 10,
+      "unit": "calendar"
+    },
+    "script": "#!/usr/bin/env python3\n# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\n#     \"exchange-calendars>=4.6\",\n#     \"yfinance>=0.2.40\",\n# ]\n# ///\n\n\"\"\"Controlled FactorLab yfinance daily-bar collector (fixed template).\n\nWithout --collect this script only prints a notice: it imports no third-party\npackages and makes no network requests. With --collect it fetches one symbol's\ndaily bars from yfinance and writes a new local raw snapshot directory in the\ncurrent working directory. It never overwrites an existing directory and never\nregisters or publishes data to FactorLab research or L1.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport csv\nimport datetime as dt\nimport json\nimport math\nimport numbers\nimport shutil\nimport sys\nimport time\nfrom pathlib import Path\nfrom zoneinfo import ZoneInfo\n\nSYMBOL = \"QQQ\"\nDAYS = 10\nUNIT = \"calendar\"\nTIMEZONE = \"America/New_York\"\nEXCHANGE = \"XNYS\"\nTIMEOUT_SECONDS = 30\nSNAPSHOT_PREFIX = \"yfinance\"\nREQUIRED_COLUMNS = (\n    \"Open\", \"High\", \"Low\", \"Close\", \"Volume\", \"Dividends\", \"Stock Splits\",\n)\nBARS_HEADER = (\n    \"date\", \"open\", \"high\", \"low\", \"close\", \"volume\", \"dividends\", \"stock_splits\",\n)\nNEW_YORK = ZoneInfo(TIMEZONE)\nUSAGE = (\n    \"usage: yfinance_source.py [--help] [--collect]\\n\"\n    \"Controlled yfinance daily-bar collector for the embedded symbol, days and unit.\\n\"\n    \"Without --collect this script prints this notice and exits without importing\\n\"\n    \"yfinance or exchange-calendars and without using the network.\\n\"\n    \"With --collect it fetches one symbol's daily bars and writes a new local raw\\n\"\n    \"snapshot directory in the current working directory.\\n\"\n)\n\n\nclass _CollectError(Exception):\n    pass\n\n\ndef _fail(code):\n    raise _CollectError(code)\n\n\ndef _today_new_york():\n    return dt.datetime.now(NEW_YORK).date()\n\n\ndef _utc_stamp():\n    return time.strftime(\"%Y%m%dT%H%M%SZ\", time.gmtime())\n\n\ndef _utc_now():\n    return dt.datetime.now(dt.timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n\ndef _session_dates(calendar, start, end):\n    labels = calendar.sessions_in_range(start.isoformat(), end.isoformat())\n    dates = []\n    for label in labels:\n        if isinstance(label, dt.datetime):\n            dates.append(label.date())\n        elif isinstance(label, dt.date):\n            dates.append(label)\n        else:\n            _fail(\"SCHEMA_INVALID\")\n    return dates\n\n\ndef _expected_sessions(calendar, today, unit):\n    if unit == \"calendar\":\n        start = today - dt.timedelta(days=DAYS)\n        end = today - dt.timedelta(days=1)\n        sessions = _session_dates(calendar, start, end)\n        if not sessions:\n            _fail(\"INSUFFICIENT_DATA\")\n        return sessions\n    lookback = today - dt.timedelta(days=DAYS * 2 + 30)\n    end = today - dt.timedelta(days=1)\n    sessions = _session_dates(calendar, lookback, end)[-DAYS:]\n    if len(sessions) < DAYS:\n        _fail(\"INSUFFICIENT_DATA\")\n    return sessions\n\n\ndef _number(value):\n    if isinstance(value, bool) or not isinstance(value, numbers.Real):\n        _fail(\"VALUE_INVALID\")\n    number = float(value)\n    if not math.isfinite(number):\n        _fail(\"VALUE_INVALID\")\n    return number\n\n\ndef _volume(value):\n    if isinstance(value, bool):\n        _fail(\"VALUE_INVALID\")\n    if isinstance(value, numbers.Integral):\n        number = int(value)\n    elif isinstance(value, numbers.Real):\n        real = float(value)\n        if not math.isfinite(real) or not real.is_integer():\n            _fail(\"VALUE_INVALID\")\n        number = int(real)\n    else:\n        _fail(\"VALUE_INVALID\")\n    if number <= 0 or number >= 2**63:\n        _fail(\"VALUE_INVALID\")\n    return number\n\n\ndef _normalize_date(label):\n    if not isinstance(label, dt.datetime):\n        _fail(\"SCHEMA_INVALID\")\n    if label.tzinfo is not None:\n        label = label.astimezone(NEW_YORK)\n    return label.date()\n\n\ndef _validate_frame(frame, expected):\n    if not (\n        hasattr(frame, \"columns\")\n        and hasattr(frame, \"index\")\n        and hasattr(frame, \"iloc\")\n    ):\n        _fail(\"SCHEMA_INVALID\")\n    column_names = list(frame.columns)\n    if any(name not in column_names for name in REQUIRED_COLUMNS):\n        _fail(\"SCHEMA_INVALID\")\n    size = len(frame)\n    if size == 0:\n        _fail(\"INSUFFICIENT_DATA\")\n    dates = [_normalize_date(label) for label in frame.index]\n    if len(set(dates)) != len(dates):\n        _fail(\"DATE_DUPLICATE\")\n    if dates != sorted(dates):\n        _fail(\"DATE_UNORDERED\")\n    expected_set = set(expected)\n    actual_set = set(dates)\n    if actual_set - expected_set:\n        _fail(\"DATE_UNEXPECTED\")\n    if expected_set - actual_set:\n        _fail(\"DATE_MISSING\")\n    columns = {}\n    for name in REQUIRED_COLUMNS:\n        try:\n            values = frame[name].tolist()\n        except Exception:\n            _fail(\"SCHEMA_INVALID\")\n        if not isinstance(values, list) or len(values) != size:\n            _fail(\"SCHEMA_INVALID\")\n        columns[name] = values\n    rows = []\n    for position, session in enumerate(dates):\n        open_price = _number(columns[\"Open\"][position])\n        high = _number(columns[\"High\"][position])\n        low = _number(columns[\"Low\"][position])\n        close = _number(columns[\"Close\"][position])\n        if open_price <= 0.0 or high <= 0.0 or low <= 0.0 or close <= 0.0:\n            _fail(\"VALUE_INVALID\")\n        if (\n            high < low or high < open_price or high < close\n            or low > open_price or low > close\n        ):\n            _fail(\"VALUE_INVALID\")\n        volume = _volume(columns[\"Volume\"][position])\n        dividends = _number(columns[\"Dividends\"][position])\n        if dividends < 0.0:\n            _fail(\"VALUE_INVALID\")\n        splits = _number(columns[\"Stock Splits\"][position])\n        if splits < 0.0:\n            _fail(\"VALUE_INVALID\")\n        if splits not in (0.0, 1.0):\n            _fail(\"SPLIT_UNSUPPORTED\")\n        rows.append({\n            \"date\": session.isoformat(),\n            \"open\": open_price,\n            \"high\": high,\n            \"low\": low,\n            \"close\": close,\n            \"volume\": volume,\n            \"dividends\": dividends,\n            \"stock_splits\": splits,\n        })\n    return rows\n\n\ndef _fetch_frame():\n    try:\n        import exchange_calendars as xcals\n        import yfinance as yf\n    except Exception:\n        _fail(\"PROVIDER_UNAVAILABLE\")\n    today = _today_new_york()\n    try:\n        calendar = xcals.get_calendar(EXCHANGE)\n    except Exception:\n        _fail(\"PROVIDER_ERROR\")\n    expected = _expected_sessions(calendar, today, UNIT)\n    start_text = expected[0].isoformat()\n    end_text = (expected[-1] + dt.timedelta(days=1)).isoformat()\n    try:\n        frame = yf.Ticker(SYMBOL).history(\n            start=start_text,\n            end=end_text,\n            interval=\"1d\",\n            auto_adjust=False,\n            actions=True,\n            timeout=TIMEOUT_SECONDS,\n        )\n    except Exception:\n        _fail(\"PROVIDER_ERROR\")\n    return today, expected, start_text, end_text, frame\n\n\ndef _metadata(today, expected, start_text, end_text, row_count):\n    return {\n        \"schema_version\": 1,\n        \"snapshot_kind\": \"yfinance_daily_raw\",\n        \"provider\": \"yfinance\",\n        \"symbol\": SYMBOL,\n        \"request\": {\"days\": DAYS, \"unit\": UNIT},\n        \"query\": {\n            \"call\": \"Ticker(symbol).history\",\n            \"start\": start_text,\n            \"end_exclusive\": end_text,\n            \"interval\": \"1d\",\n            \"auto_adjust\": False,\n            \"actions\": True,\n            \"timeout_seconds\": TIMEOUT_SECONDS,\n            \"timezone\": TIMEZONE,\n        },\n        \"window\": {\n            \"calendar\": EXCHANGE,\n            \"today_new_york\": today.isoformat(),\n            \"first_session\": expected[0].isoformat(),\n            \"last_session\": expected[-1].isoformat(),\n            \"expected_sessions\": len(expected),\n            \"complete_days_only\": True,\n            \"excludes_today\": True,\n            \"end_exclusive\": True,\n        },\n        \"row_count\": row_count,\n        \"fields\": {\n            \"date\": \"trading session date in America/New_York (YYYY-MM-DD)\",\n            \"open\": \"provider raw session open, unadjusted\",\n            \"high\": \"provider raw session high, unadjusted\",\n            \"low\": \"provider raw session low, unadjusted\",\n            \"close\": \"provider raw session close, unadjusted\",\n            \"volume\": \"provider reported daily volume in shares (positive integer)\",\n            \"dividends\": \"provider cash dividend per share for the session, unadjusted\",\n            \"stock_splits\": \"provider split ratio; collection rejects ratios other than 0 or 1\",\n        },\n        \"semantics\": {\n            \"price_adjustment\": \"none (auto_adjust=False)\",\n            \"currency\": \"not supplied by provider response; use the ticker's quote currency\",\n            \"calendar\": EXCHANGE,\n            \"timezone\": TIMEZONE,\n            \"split_policy\": \"abort if any split ratio other than 0 or 1 appears in the window\",\n            \"suspension_policy\": \"abort on missing expected session or non-positive volume\",\n            \"no_imputation\": \"missing dates or values are never filled or adjusted\",\n        },\n        \"publication\": {\n            \"status\": \"local_raw_snapshot_only\",\n            \"registered_in_factorlab\": False,\n            \"l1_compatible\": False,\n            \"note\": \"Written to the user's run directory only; not published to FactorLab L1, databases, or research.\",\n        },\n        \"collected_at_utc\": _utc_now(),\n    }\n\n\ndef _create_snapshot_dir(base, stamp):\n    stem = f\"{SNAPSHOT_PREFIX}_{SYMBOL}_{stamp}\"\n    for attempt in range(1, 1001):\n        name = stem if attempt == 1 else f\"{stem}-{attempt}\"\n        candidate = base / name\n        try:\n            candidate.mkdir()\n        except FileExistsError:\n            continue\n        except OSError:\n            _fail(\"OUTPUT_WRITE_FAILED\")\n        return candidate\n    _fail(\"OUTPUT_EXISTS\")\n\n\ndef _write_snapshot(directory, rows, metadata):\n    with (directory / \"bars.csv\").open(\"x\", encoding=\"utf-8\", newline=\"\") as stream:\n        writer = csv.writer(stream, lineterminator=\"\\n\")\n        writer.writerow(BARS_HEADER)\n        for row in rows:\n            writer.writerow((\n                row[\"date\"],\n                repr(row[\"open\"]),\n                repr(row[\"high\"]),\n                repr(row[\"low\"]),\n                repr(row[\"close\"]),\n                str(row[\"volume\"]),\n                repr(row[\"dividends\"]),\n                repr(row[\"stock_splits\"]),\n            ))\n    with (directory / \"metadata.json\").open(\"x\", encoding=\"utf-8\", newline=\"\") as stream:\n        stream.write(json.dumps(metadata, indent=2, ensure_ascii=False) + \"\\n\")\n\n\ndef _collect():\n    today, expected, start_text, end_text, frame = _fetch_frame()\n    rows = _validate_frame(frame, expected)\n    metadata = _metadata(today, expected, start_text, end_text, len(rows))\n    directory = _create_snapshot_dir(Path.cwd(), _utc_stamp())\n    try:\n        _write_snapshot(directory, rows, metadata)\n    except Exception:\n        shutil.rmtree(directory, ignore_errors=True)\n        _fail(\"OUTPUT_WRITE_FAILED\")\n    print(f\"snapshot: {directory.name}\")\n    print(f\"rows: {len(rows)}\")\n    print(\"status: local raw snapshot only; not registered or published to FactorLab research/L1\")\n\n\ndef main(argv=None):\n    args = list(sys.argv[1:] if argv is None else argv)\n    if not args:\n        print(f\"Controlled yfinance collector for {SYMBOL} (days={DAYS}, unit={UNIT}).\")\n        print(\n            \"Nothing collected: no yfinance import, no exchange-calendars import \"\n            \"and no network without --collect.\"\n        )\n        print(\n            \"Run `python <file> --collect` or `uv run --script <file> --collect` \"\n            \"in a trusted environment.\"\n        )\n        return 0\n    if args in ([\"--help\"], [\"-h\"]):\n        print(USAGE.strip())\n        return 0\n    if args != [\"--collect\"]:\n        print(USAGE.strip(), file=sys.stderr)\n        return 2\n    try:\n        _collect()\n    except _CollectError as exc:\n        print(f\"ERROR: {exc}\", file=sys.stderr)\n        return 1\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+    "script_sha256": "8b98eb53e47540b2305555c6a680c2f7e1c17bfd945e987f43633f2b9e2cc898",
+    "collected": false,
+    "collector": null
+  },
+  "transfer_ready": {
+    "ok": true,
+    "status": "collector_ready",
+    "answer": "COLLECTOR_READY",
+    "preview": {
+      "kind": "collector",
+      "draft_id": "3df095885d37dbcb31d9415421c4bc5f0acb5a89b47c6f5308ebcf5803f8e06b",
+      "revision": 1,
+      "legacy_pin": "b49b0fa0d8c652342e983ab25a2bdc297f02e45cfcaacb5966f2d813b034c002",
+      "pin": "7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b",
+      "spec": {
+        "columns": [
+          {
+            "name": "date",
+            "type": "TEXT"
+          },
+          {
+            "name": "open",
+            "type": "REAL"
+          },
+          {
+            "name": "high",
+            "type": "REAL"
+          },
+          {
+            "name": "low",
+            "type": "REAL"
+          },
+          {
+            "name": "close",
+            "type": "REAL"
+          },
+          {
+            "name": "volume",
+            "type": "INTEGER"
+          },
+          {
+            "name": "dividends",
+            "type": "REAL"
+          },
+          {
+            "name": "stock_splits",
+            "type": "REAL"
+          }
+        ],
+        "dependencies": [
+          "exchange-calendars==4.13.4",
+          "yfinance==0.2.40"
+        ],
+        "description": "Legacy yfinance source for QQQ: 10 calendar daily bars converted to collector protocol v1.",
+        "expected_rows": null,
+        "keys": [
+          "date"
+        ],
+        "provider": "yfinance",
+        "table": "bars",
+        "time_column": "date",
+        "title": "yfinance QQQ daily bars",
+        "version": 1
+      },
+      "script": "\"\"\"Converted FactorLab collector for a legacy yfinance source.\"\"\"\n\nSYMBOL = \"QQQ\"\nDAYS = 10\nUNIT = \"calendar\"\nTIMEZONE = \"America/New_York\"\nEXCHANGE = \"XNYS\"\nTIMEOUT_SECONDS = 30\n\n\ndef _today_new_york():\n    from datetime import datetime\n    from zoneinfo import ZoneInfo\n\n    return datetime.now(ZoneInfo(TIMEZONE)).date()\n\n\ndef collect():\n    import datetime as dt\n    import math\n    import numbers\n    from zoneinfo import ZoneInfo\n\n    def _fail(code):\n        raise ValueError(code)\n\n\n    def _session_dates(calendar, start, end):\n        labels = calendar.sessions_in_range(start.isoformat(), end.isoformat())\n        dates = []\n        for label in labels:\n            if isinstance(label, dt.datetime):\n                dates.append(label.date())\n            elif isinstance(label, dt.date):\n                dates.append(label)\n            else:\n                _fail(\"SCHEMA_INVALID\")\n        return dates\n\n\n    def _expected_sessions(calendar, today, unit):\n        if unit == \"calendar\":\n            start = today - dt.timedelta(days=DAYS)\n            end = today - dt.timedelta(days=1)\n            sessions = _session_dates(calendar, start, end)\n            if not sessions:\n                _fail(\"INSUFFICIENT_DATA\")\n            return sessions\n        lookback = today - dt.timedelta(days=DAYS * 2 + 30)\n        end = today - dt.timedelta(days=1)\n        sessions = _session_dates(calendar, lookback, end)\n        if len(sessions) < DAYS:\n            _fail(\"INSUFFICIENT_DATA\")\n        return sessions\n\n\n    def _number(value):\n        if isinstance(value, bool) or not isinstance(value, numbers.Real):\n            _fail(\"VALUE_INVALID\")\n        number = float(value)\n        if not math.isfinite(number):\n            _fail(\"VALUE_INVALID\")\n        return number\n\n\n    def _volume(value):\n        if isinstance(value, bool):\n            _fail(\"VALUE_INVALID\")\n        if isinstance(value, numbers.Integral):\n            number = int(value)\n        elif isinstance(value, numbers.Real):\n            real = float(value)\n            if not math.isfinite(real) or not real.is_integer():\n                _fail(\"VALUE_INVALID\")\n            number = int(real)\n        else:\n            _fail(\"VALUE_INVALID\")\n        if number <= 0 or number >= 2**63:\n            _fail(\"VALUE_INVALID\")\n        return number\n\n\n    def _normalize_date(label):\n        if isinstance(label, dt.datetime):\n            if label.tzinfo is not None:\n                label = label.astimezone(ZoneInfo(TIMEZONE))\n            return label.date()\n        if isinstance(label, dt.date):\n            return label\n        _fail(\"SCHEMA_INVALID\")\n\n\n    def _validate_frame(frame, expected):\n        if not (hasattr(frame, \"columns\") and hasattr(frame, \"index\")):\n            _fail(\"SCHEMA_INVALID\")\n        column_names = list(frame.columns)\n        for name in (\"Open\", \"High\", \"Low\", \"Close\", \"Volume\", \"Dividends\", \"Stock Splits\"):\n            if name not in column_names:\n                _fail(\"SCHEMA_INVALID\")\n        size = len(frame)\n        if size == 0:\n            _fail(\"INSUFFICIENT_DATA\")\n        dates = [_normalize_date(label) for label in frame.index]\n        expected_set = set(expected)\n        if UNIT == \"calendar\":\n            if len(set(dates)) != len(dates):\n                _fail(\"DATE_DUPLICATE\")\n            if dates != sorted(dates):\n                _fail(\"DATE_UNORDERED\")\n            actual_set = set(dates)\n            if actual_set - expected_set:\n                _fail(\"DATE_UNEXPECTED\")\n            if expected_set - actual_set:\n                _fail(\"DATE_MISSING\")\n        columns = {}\n        for name in (\"Open\", \"High\", \"Low\", \"Close\", \"Volume\", \"Dividends\", \"Stock Splits\"):\n            try:\n                values = frame[name].tolist()\n            except Exception:\n                _fail(\"SCHEMA_INVALID\")\n            if not isinstance(values, list) or len(values) != size:\n                _fail(\"SCHEMA_INVALID\")\n            columns[name] = values\n        if UNIT == \"calendar\":\n            return [_row(columns, position, session) for position, session in enumerate(dates)]\n        valid = {}\n        for position, session in enumerate(dates):\n            if session not in expected_set or session in valid:\n                continue\n            try:\n                valid[session] = _row(columns, position, session)\n            except ValueError:\n                continue\n        if len(valid) < DAYS:\n            _fail(\"INSUFFICIENT_DATA\")\n        return [valid[session] for session in sorted(valid)[-DAYS:]]\n\n\n    def _row(columns, position, session):\n        open_price = _number(columns[\"Open\"][position])\n        high = _number(columns[\"High\"][position])\n        low = _number(columns[\"Low\"][position])\n        close = _number(columns[\"Close\"][position])\n        if open_price <= 0.0 or high <= 0.0 or low <= 0.0 or close <= 0.0:\n            _fail(\"VALUE_INVALID\")\n        if high < low or high < open_price or high < close or low > open_price or low > close:\n            _fail(\"VALUE_INVALID\")\n        volume = _volume(columns[\"Volume\"][position])\n        dividends = _number(columns[\"Dividends\"][position])\n        if dividends < 0.0:\n            _fail(\"VALUE_INVALID\")\n        splits = _number(columns[\"Stock Splits\"][position])\n        if splits < 0.0:\n            _fail(\"VALUE_INVALID\")\n        if splits not in (0.0, 1.0):\n            _fail(\"SPLIT_UNSUPPORTED\")\n        return {\n            \"date\": session.isoformat(),\n            \"open\": open_price,\n            \"high\": high,\n            \"low\": low,\n            \"close\": close,\n            \"volume\": volume,\n            \"dividends\": dividends,\n            \"stock_splits\": splits,\n        }\n\n\n    def _fetch_frame():\n        try:\n            import exchange_calendars as xcals\n            import yfinance as yf\n        except Exception:\n            _fail(\"PROVIDER_UNAVAILABLE\")\n        today = _today_new_york()\n        try:\n            calendar = xcals.get_calendar(EXCHANGE)\n        except Exception:\n            _fail(\"PROVIDER_ERROR\")\n        expected = _expected_sessions(calendar, today, UNIT)\n        start_text = expected[0].isoformat()\n        end_text = (expected[-1] + dt.timedelta(days=1)).isoformat()\n        try:\n            frame = yf.Ticker(SYMBOL).history(\n                start=start_text,\n                end=end_text,\n                interval=\"1d\",\n                auto_adjust=False,\n                actions=True,\n                timeout=TIMEOUT_SECONDS,\n            )\n        except Exception:\n            _fail(\"PROVIDER_ERROR\")\n        return expected, frame\n\n\n    expected, frame = _fetch_frame()\n    return _validate_frame(frame, expected)\n",
+      "script_sha256": "0cb0a71819228a02f421f1615418397bd63222f53d7825fc418f74cab3671780",
+      "script_path": "production/collectors/7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b/collect.py",
+      "command": ".venv/bin/python -I -m factorlab collect 7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b"
+    }
+  },
+  "transfer_conflict": {
+    "code": "REQUEST_CONFLICT",
+    "message": "请求与当前状态冲突"
+  },
+  "transfer_saved": {
+    "ok": true,
+    "status": "collector_saved",
+    "answer": "COLLECTOR_SAVED",
+    "legacy_pin": "b49b0fa0d8c652342e983ab25a2bdc297f02e45cfcaacb5966f2d813b034c002",
+    "collector": {
+      "pin": "7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b",
+      "spec": {
+        "columns": [
+          {
+            "name": "date",
+            "type": "TEXT"
+          },
+          {
+            "name": "open",
+            "type": "REAL"
+          },
+          {
+            "name": "high",
+            "type": "REAL"
+          },
+          {
+            "name": "low",
+            "type": "REAL"
+          },
+          {
+            "name": "close",
+            "type": "REAL"
+          },
+          {
+            "name": "volume",
+            "type": "INTEGER"
+          },
+          {
+            "name": "dividends",
+            "type": "REAL"
+          },
+          {
+            "name": "stock_splits",
+            "type": "REAL"
+          }
+        ],
+        "dependencies": [
+          "exchange-calendars==4.13.4",
+          "yfinance==0.2.40"
+        ],
+        "description": "Legacy yfinance source for QQQ: 10 calendar daily bars converted to collector protocol v1.",
+        "expected_rows": null,
+        "keys": [
+          "date"
+        ],
+        "provider": "yfinance",
+        "table": "bars",
+        "time_column": "date",
+        "title": "yfinance QQQ daily bars",
+        "version": 1
+      },
+      "script_sha256": "0cb0a71819228a02f421f1615418397bd63222f53d7825fc418f74cab3671780",
+      "script_path": "production/collectors/7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b/collect.py",
+      "collected": false,
+      "status": "saved",
+      "last_attempt": null,
+      "latest": null,
+      "command": ".venv/bin/python -I -m factorlab collect 7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b"
+    }
+  },
+  "legacy_after": {
+    "source_id": "b49b0fa0d8c652342e983ab25a2bdc297f02e45cfcaacb5966f2d813b034c002",
+    "spec": {
+      "provider": "yfinance",
+      "symbol": "QQQ",
+      "interval": "1d",
+      "days": 10,
+      "unit": "calendar"
+    },
+    "script": "#!/usr/bin/env python3\n# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\n#     \"exchange-calendars>=4.6\",\n#     \"yfinance>=0.2.40\",\n# ]\n# ///\n\n\"\"\"Controlled FactorLab yfinance daily-bar collector (fixed template).\n\nWithout --collect this script only prints a notice: it imports no third-party\npackages and makes no network requests. With --collect it fetches one symbol's\ndaily bars from yfinance and writes a new local raw snapshot directory in the\ncurrent working directory. It never overwrites an existing directory and never\nregisters or publishes data to FactorLab research or L1.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport csv\nimport datetime as dt\nimport json\nimport math\nimport numbers\nimport shutil\nimport sys\nimport time\nfrom pathlib import Path\nfrom zoneinfo import ZoneInfo\n\nSYMBOL = \"QQQ\"\nDAYS = 10\nUNIT = \"calendar\"\nTIMEZONE = \"America/New_York\"\nEXCHANGE = \"XNYS\"\nTIMEOUT_SECONDS = 30\nSNAPSHOT_PREFIX = \"yfinance\"\nREQUIRED_COLUMNS = (\n    \"Open\", \"High\", \"Low\", \"Close\", \"Volume\", \"Dividends\", \"Stock Splits\",\n)\nBARS_HEADER = (\n    \"date\", \"open\", \"high\", \"low\", \"close\", \"volume\", \"dividends\", \"stock_splits\",\n)\nNEW_YORK = ZoneInfo(TIMEZONE)\nUSAGE = (\n    \"usage: yfinance_source.py [--help] [--collect]\\n\"\n    \"Controlled yfinance daily-bar collector for the embedded symbol, days and unit.\\n\"\n    \"Without --collect this script prints this notice and exits without importing\\n\"\n    \"yfinance or exchange-calendars and without using the network.\\n\"\n    \"With --collect it fetches one symbol's daily bars and writes a new local raw\\n\"\n    \"snapshot directory in the current working directory.\\n\"\n)\n\n\nclass _CollectError(Exception):\n    pass\n\n\ndef _fail(code):\n    raise _CollectError(code)\n\n\ndef _today_new_york():\n    return dt.datetime.now(NEW_YORK).date()\n\n\ndef _utc_stamp():\n    return time.strftime(\"%Y%m%dT%H%M%SZ\", time.gmtime())\n\n\ndef _utc_now():\n    return dt.datetime.now(dt.timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n\ndef _session_dates(calendar, start, end):\n    labels = calendar.sessions_in_range(start.isoformat(), end.isoformat())\n    dates = []\n    for label in labels:\n        if isinstance(label, dt.datetime):\n            dates.append(label.date())\n        elif isinstance(label, dt.date):\n            dates.append(label)\n        else:\n            _fail(\"SCHEMA_INVALID\")\n    return dates\n\n\ndef _expected_sessions(calendar, today, unit):\n    if unit == \"calendar\":\n        start = today - dt.timedelta(days=DAYS)\n        end = today - dt.timedelta(days=1)\n        sessions = _session_dates(calendar, start, end)\n        if not sessions:\n            _fail(\"INSUFFICIENT_DATA\")\n        return sessions\n    lookback = today - dt.timedelta(days=DAYS * 2 + 30)\n    end = today - dt.timedelta(days=1)\n    sessions = _session_dates(calendar, lookback, end)[-DAYS:]\n    if len(sessions) < DAYS:\n        _fail(\"INSUFFICIENT_DATA\")\n    return sessions\n\n\ndef _number(value):\n    if isinstance(value, bool) or not isinstance(value, numbers.Real):\n        _fail(\"VALUE_INVALID\")\n    number = float(value)\n    if not math.isfinite(number):\n        _fail(\"VALUE_INVALID\")\n    return number\n\n\ndef _volume(value):\n    if isinstance(value, bool):\n        _fail(\"VALUE_INVALID\")\n    if isinstance(value, numbers.Integral):\n        number = int(value)\n    elif isinstance(value, numbers.Real):\n        real = float(value)\n        if not math.isfinite(real) or not real.is_integer():\n            _fail(\"VALUE_INVALID\")\n        number = int(real)\n    else:\n        _fail(\"VALUE_INVALID\")\n    if number <= 0 or number >= 2**63:\n        _fail(\"VALUE_INVALID\")\n    return number\n\n\ndef _normalize_date(label):\n    if not isinstance(label, dt.datetime):\n        _fail(\"SCHEMA_INVALID\")\n    if label.tzinfo is not None:\n        label = label.astimezone(NEW_YORK)\n    return label.date()\n\n\ndef _validate_frame(frame, expected):\n    if not (\n        hasattr(frame, \"columns\")\n        and hasattr(frame, \"index\")\n        and hasattr(frame, \"iloc\")\n    ):\n        _fail(\"SCHEMA_INVALID\")\n    column_names = list(frame.columns)\n    if any(name not in column_names for name in REQUIRED_COLUMNS):\n        _fail(\"SCHEMA_INVALID\")\n    size = len(frame)\n    if size == 0:\n        _fail(\"INSUFFICIENT_DATA\")\n    dates = [_normalize_date(label) for label in frame.index]\n    if len(set(dates)) != len(dates):\n        _fail(\"DATE_DUPLICATE\")\n    if dates != sorted(dates):\n        _fail(\"DATE_UNORDERED\")\n    expected_set = set(expected)\n    actual_set = set(dates)\n    if actual_set - expected_set:\n        _fail(\"DATE_UNEXPECTED\")\n    if expected_set - actual_set:\n        _fail(\"DATE_MISSING\")\n    columns = {}\n    for name in REQUIRED_COLUMNS:\n        try:\n            values = frame[name].tolist()\n        except Exception:\n            _fail(\"SCHEMA_INVALID\")\n        if not isinstance(values, list) or len(values) != size:\n            _fail(\"SCHEMA_INVALID\")\n        columns[name] = values\n    rows = []\n    for position, session in enumerate(dates):\n        open_price = _number(columns[\"Open\"][position])\n        high = _number(columns[\"High\"][position])\n        low = _number(columns[\"Low\"][position])\n        close = _number(columns[\"Close\"][position])\n        if open_price <= 0.0 or high <= 0.0 or low <= 0.0 or close <= 0.0:\n            _fail(\"VALUE_INVALID\")\n        if (\n            high < low or high < open_price or high < close\n            or low > open_price or low > close\n        ):\n            _fail(\"VALUE_INVALID\")\n        volume = _volume(columns[\"Volume\"][position])\n        dividends = _number(columns[\"Dividends\"][position])\n        if dividends < 0.0:\n            _fail(\"VALUE_INVALID\")\n        splits = _number(columns[\"Stock Splits\"][position])\n        if splits < 0.0:\n            _fail(\"VALUE_INVALID\")\n        if splits not in (0.0, 1.0):\n            _fail(\"SPLIT_UNSUPPORTED\")\n        rows.append({\n            \"date\": session.isoformat(),\n            \"open\": open_price,\n            \"high\": high,\n            \"low\": low,\n            \"close\": close,\n            \"volume\": volume,\n            \"dividends\": dividends,\n            \"stock_splits\": splits,\n        })\n    return rows\n\n\ndef _fetch_frame():\n    try:\n        import exchange_calendars as xcals\n        import yfinance as yf\n    except Exception:\n        _fail(\"PROVIDER_UNAVAILABLE\")\n    today = _today_new_york()\n    try:\n        calendar = xcals.get_calendar(EXCHANGE)\n    except Exception:\n        _fail(\"PROVIDER_ERROR\")\n    expected = _expected_sessions(calendar, today, UNIT)\n    start_text = expected[0].isoformat()\n    end_text = (expected[-1] + dt.timedelta(days=1)).isoformat()\n    try:\n        frame = yf.Ticker(SYMBOL).history(\n            start=start_text,\n            end=end_text,\n            interval=\"1d\",\n            auto_adjust=False,\n            actions=True,\n            timeout=TIMEOUT_SECONDS,\n        )\n    except Exception:\n        _fail(\"PROVIDER_ERROR\")\n    return today, expected, start_text, end_text, frame\n\n\ndef _metadata(today, expected, start_text, end_text, row_count):\n    return {\n        \"schema_version\": 1,\n        \"snapshot_kind\": \"yfinance_daily_raw\",\n        \"provider\": \"yfinance\",\n        \"symbol\": SYMBOL,\n        \"request\": {\"days\": DAYS, \"unit\": UNIT},\n        \"query\": {\n            \"call\": \"Ticker(symbol).history\",\n            \"start\": start_text,\n            \"end_exclusive\": end_text,\n            \"interval\": \"1d\",\n            \"auto_adjust\": False,\n            \"actions\": True,\n            \"timeout_seconds\": TIMEOUT_SECONDS,\n            \"timezone\": TIMEZONE,\n        },\n        \"window\": {\n            \"calendar\": EXCHANGE,\n            \"today_new_york\": today.isoformat(),\n            \"first_session\": expected[0].isoformat(),\n            \"last_session\": expected[-1].isoformat(),\n            \"expected_sessions\": len(expected),\n            \"complete_days_only\": True,\n            \"excludes_today\": True,\n            \"end_exclusive\": True,\n        },\n        \"row_count\": row_count,\n        \"fields\": {\n            \"date\": \"trading session date in America/New_York (YYYY-MM-DD)\",\n            \"open\": \"provider raw session open, unadjusted\",\n            \"high\": \"provider raw session high, unadjusted\",\n            \"low\": \"provider raw session low, unadjusted\",\n            \"close\": \"provider raw session close, unadjusted\",\n            \"volume\": \"provider reported daily volume in shares (positive integer)\",\n            \"dividends\": \"provider cash dividend per share for the session, unadjusted\",\n            \"stock_splits\": \"provider split ratio; collection rejects ratios other than 0 or 1\",\n        },\n        \"semantics\": {\n            \"price_adjustment\": \"none (auto_adjust=False)\",\n            \"currency\": \"not supplied by provider response; use the ticker's quote currency\",\n            \"calendar\": EXCHANGE,\n            \"timezone\": TIMEZONE,\n            \"split_policy\": \"abort if any split ratio other than 0 or 1 appears in the window\",\n            \"suspension_policy\": \"abort on missing expected session or non-positive volume\",\n            \"no_imputation\": \"missing dates or values are never filled or adjusted\",\n        },\n        \"publication\": {\n            \"status\": \"local_raw_snapshot_only\",\n            \"registered_in_factorlab\": False,\n            \"l1_compatible\": False,\n            \"note\": \"Written to the user's run directory only; not published to FactorLab L1, databases, or research.\",\n        },\n        \"collected_at_utc\": _utc_now(),\n    }\n\n\ndef _create_snapshot_dir(base, stamp):\n    stem = f\"{SNAPSHOT_PREFIX}_{SYMBOL}_{stamp}\"\n    for attempt in range(1, 1001):\n        name = stem if attempt == 1 else f\"{stem}-{attempt}\"\n        candidate = base / name\n        try:\n            candidate.mkdir()\n        except FileExistsError:\n            continue\n        except OSError:\n            _fail(\"OUTPUT_WRITE_FAILED\")\n        return candidate\n    _fail(\"OUTPUT_EXISTS\")\n\n\ndef _write_snapshot(directory, rows, metadata):\n    with (directory / \"bars.csv\").open(\"x\", encoding=\"utf-8\", newline=\"\") as stream:\n        writer = csv.writer(stream, lineterminator=\"\\n\")\n        writer.writerow(BARS_HEADER)\n        for row in rows:\n            writer.writerow((\n                row[\"date\"],\n                repr(row[\"open\"]),\n                repr(row[\"high\"]),\n                repr(row[\"low\"]),\n                repr(row[\"close\"]),\n                str(row[\"volume\"]),\n                repr(row[\"dividends\"]),\n                repr(row[\"stock_splits\"]),\n            ))\n    with (directory / \"metadata.json\").open(\"x\", encoding=\"utf-8\", newline=\"\") as stream:\n        stream.write(json.dumps(metadata, indent=2, ensure_ascii=False) + \"\\n\")\n\n\ndef _collect():\n    today, expected, start_text, end_text, frame = _fetch_frame()\n    rows = _validate_frame(frame, expected)\n    metadata = _metadata(today, expected, start_text, end_text, len(rows))\n    directory = _create_snapshot_dir(Path.cwd(), _utc_stamp())\n    try:\n        _write_snapshot(directory, rows, metadata)\n    except Exception:\n        shutil.rmtree(directory, ignore_errors=True)\n        _fail(\"OUTPUT_WRITE_FAILED\")\n    print(f\"snapshot: {directory.name}\")\n    print(f\"rows: {len(rows)}\")\n    print(\"status: local raw snapshot only; not registered or published to FactorLab research/L1\")\n\n\ndef main(argv=None):\n    args = list(sys.argv[1:] if argv is None else argv)\n    if not args:\n        print(f\"Controlled yfinance collector for {SYMBOL} (days={DAYS}, unit={UNIT}).\")\n        print(\n            \"Nothing collected: no yfinance import, no exchange-calendars import \"\n            \"and no network without --collect.\"\n        )\n        print(\n            \"Run `python <file> --collect` or `uv run --script <file> --collect` \"\n            \"in a trusted environment.\"\n        )\n        return 0\n    if args in ([\"--help\"], [\"-h\"]):\n        print(USAGE.strip())\n        return 0\n    if args != [\"--collect\"]:\n        print(USAGE.strip(), file=sys.stderr)\n        return 2\n    try:\n        _collect()\n    except _CollectError as exc:\n        print(f\"ERROR: {exc}\", file=sys.stderr)\n        return 1\n    return 0\n\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n",
+    "script_sha256": "8b98eb53e47540b2305555c6a680c2f7e1c17bfd945e987f43633f2b9e2cc898",
+    "collected": false,
+    "collector": {
+      "pin": "7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b",
+      "spec": {
+        "columns": [
+          {
+            "name": "date",
+            "type": "TEXT"
+          },
+          {
+            "name": "open",
+            "type": "REAL"
+          },
+          {
+            "name": "high",
+            "type": "REAL"
+          },
+          {
+            "name": "low",
+            "type": "REAL"
+          },
+          {
+            "name": "close",
+            "type": "REAL"
+          },
+          {
+            "name": "volume",
+            "type": "INTEGER"
+          },
+          {
+            "name": "dividends",
+            "type": "REAL"
+          },
+          {
+            "name": "stock_splits",
+            "type": "REAL"
+          }
+        ],
+        "dependencies": [
+          "exchange-calendars==4.13.4",
+          "yfinance==0.2.40"
+        ],
+        "description": "Legacy yfinance source for QQQ: 10 calendar daily bars converted to collector protocol v1.",
+        "expected_rows": null,
+        "keys": [
+          "date"
+        ],
+        "provider": "yfinance",
+        "table": "bars",
+        "time_column": "date",
+        "title": "yfinance QQQ daily bars",
+        "version": 1
+      },
+      "script_sha256": "0cb0a71819228a02f421f1615418397bd63222f53d7825fc418f74cab3671780",
+      "script_path": "production/collectors/7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b/collect.py",
+      "collected": false,
+      "status": "saved",
+      "last_attempt": null,
+      "latest": null,
+      "command": ".venv/bin/python -I -m factorlab collect 7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b"
+    }
+  },
+  "transferred_detail": {
+    "spec": {
+      "columns": [
+        {
+          "name": "date",
+          "type": "TEXT"
+        },
+        {
+          "name": "open",
+          "type": "REAL"
+        },
+        {
+          "name": "high",
+          "type": "REAL"
+        },
+        {
+          "name": "low",
+          "type": "REAL"
+        },
+        {
+          "name": "close",
+          "type": "REAL"
+        },
+        {
+          "name": "volume",
+          "type": "INTEGER"
+        },
+        {
+          "name": "dividends",
+          "type": "REAL"
+        },
+        {
+          "name": "stock_splits",
+          "type": "REAL"
+        }
+      ],
+      "dependencies": [
+        "exchange-calendars==4.13.4",
+        "yfinance==0.2.40"
+      ],
+      "description": "Legacy yfinance source for QQQ: 10 calendar daily bars converted to collector protocol v1.",
+      "expected_rows": null,
+      "keys": [
+        "date"
+      ],
+      "provider": "yfinance",
+      "table": "bars",
+      "time_column": "date",
+      "title": "yfinance QQQ daily bars",
+      "version": 1
+    },
+    "script_sha256": "0cb0a71819228a02f421f1615418397bd63222f53d7825fc418f74cab3671780",
+    "script": "\"\"\"Converted FactorLab collector for a legacy yfinance source.\"\"\"\n\nSYMBOL = \"QQQ\"\nDAYS = 10\nUNIT = \"calendar\"\nTIMEZONE = \"America/New_York\"\nEXCHANGE = \"XNYS\"\nTIMEOUT_SECONDS = 30\n\n\ndef _today_new_york():\n    from datetime import datetime\n    from zoneinfo import ZoneInfo\n\n    return datetime.now(ZoneInfo(TIMEZONE)).date()\n\n\ndef collect():\n    import datetime as dt\n    import math\n    import numbers\n    from zoneinfo import ZoneInfo\n\n    def _fail(code):\n        raise ValueError(code)\n\n\n    def _session_dates(calendar, start, end):\n        labels = calendar.sessions_in_range(start.isoformat(), end.isoformat())\n        dates = []\n        for label in labels:\n            if isinstance(label, dt.datetime):\n                dates.append(label.date())\n            elif isinstance(label, dt.date):\n                dates.append(label)\n            else:\n                _fail(\"SCHEMA_INVALID\")\n        return dates\n\n\n    def _expected_sessions(calendar, today, unit):\n        if unit == \"calendar\":\n            start = today - dt.timedelta(days=DAYS)\n            end = today - dt.timedelta(days=1)\n            sessions = _session_dates(calendar, start, end)\n            if not sessions:\n                _fail(\"INSUFFICIENT_DATA\")\n            return sessions\n        lookback = today - dt.timedelta(days=DAYS * 2 + 30)\n        end = today - dt.timedelta(days=1)\n        sessions = _session_dates(calendar, lookback, end)\n        if len(sessions) < DAYS:\n            _fail(\"INSUFFICIENT_DATA\")\n        return sessions\n\n\n    def _number(value):\n        if isinstance(value, bool) or not isinstance(value, numbers.Real):\n            _fail(\"VALUE_INVALID\")\n        number = float(value)\n        if not math.isfinite(number):\n            _fail(\"VALUE_INVALID\")\n        return number\n\n\n    def _volume(value):\n        if isinstance(value, bool):\n            _fail(\"VALUE_INVALID\")\n        if isinstance(value, numbers.Integral):\n            number = int(value)\n        elif isinstance(value, numbers.Real):\n            real = float(value)\n            if not math.isfinite(real) or not real.is_integer():\n                _fail(\"VALUE_INVALID\")\n            number = int(real)\n        else:\n            _fail(\"VALUE_INVALID\")\n        if number <= 0 or number >= 2**63:\n            _fail(\"VALUE_INVALID\")\n        return number\n\n\n    def _normalize_date(label):\n        if isinstance(label, dt.datetime):\n            if label.tzinfo is not None:\n                label = label.astimezone(ZoneInfo(TIMEZONE))\n            return label.date()\n        if isinstance(label, dt.date):\n            return label\n        _fail(\"SCHEMA_INVALID\")\n\n\n    def _validate_frame(frame, expected):\n        if not (hasattr(frame, \"columns\") and hasattr(frame, \"index\")):\n            _fail(\"SCHEMA_INVALID\")\n        column_names = list(frame.columns)\n        for name in (\"Open\", \"High\", \"Low\", \"Close\", \"Volume\", \"Dividends\", \"Stock Splits\"):\n            if name not in column_names:\n                _fail(\"SCHEMA_INVALID\")\n        size = len(frame)\n        if size == 0:\n            _fail(\"INSUFFICIENT_DATA\")\n        dates = [_normalize_date(label) for label in frame.index]\n        expected_set = set(expected)\n        if UNIT == \"calendar\":\n            if len(set(dates)) != len(dates):\n                _fail(\"DATE_DUPLICATE\")\n            if dates != sorted(dates):\n                _fail(\"DATE_UNORDERED\")\n            actual_set = set(dates)\n            if actual_set - expected_set:\n                _fail(\"DATE_UNEXPECTED\")\n            if expected_set - actual_set:\n                _fail(\"DATE_MISSING\")\n        columns = {}\n        for name in (\"Open\", \"High\", \"Low\", \"Close\", \"Volume\", \"Dividends\", \"Stock Splits\"):\n            try:\n                values = frame[name].tolist()\n            except Exception:\n                _fail(\"SCHEMA_INVALID\")\n            if not isinstance(values, list) or len(values) != size:\n                _fail(\"SCHEMA_INVALID\")\n            columns[name] = values\n        if UNIT == \"calendar\":\n            return [_row(columns, position, session) for position, session in enumerate(dates)]\n        valid = {}\n        for position, session in enumerate(dates):\n            if session not in expected_set or session in valid:\n                continue\n            try:\n                valid[session] = _row(columns, position, session)\n            except ValueError:\n                continue\n        if len(valid) < DAYS:\n            _fail(\"INSUFFICIENT_DATA\")\n        return [valid[session] for session in sorted(valid)[-DAYS:]]\n\n\n    def _row(columns, position, session):\n        open_price = _number(columns[\"Open\"][position])\n        high = _number(columns[\"High\"][position])\n        low = _number(columns[\"Low\"][position])\n        close = _number(columns[\"Close\"][position])\n        if open_price <= 0.0 or high <= 0.0 or low <= 0.0 or close <= 0.0:\n            _fail(\"VALUE_INVALID\")\n        if high < low or high < open_price or high < close or low > open_price or low > close:\n            _fail(\"VALUE_INVALID\")\n        volume = _volume(columns[\"Volume\"][position])\n        dividends = _number(columns[\"Dividends\"][position])\n        if dividends < 0.0:\n            _fail(\"VALUE_INVALID\")\n        splits = _number(columns[\"Stock Splits\"][position])\n        if splits < 0.0:\n            _fail(\"VALUE_INVALID\")\n        if splits not in (0.0, 1.0):\n            _fail(\"SPLIT_UNSUPPORTED\")\n        return {\n            \"date\": session.isoformat(),\n            \"open\": open_price,\n            \"high\": high,\n            \"low\": low,\n            \"close\": close,\n            \"volume\": volume,\n            \"dividends\": dividends,\n            \"stock_splits\": splits,\n        }\n\n\n    def _fetch_frame():\n        try:\n            import exchange_calendars as xcals\n            import yfinance as yf\n        except Exception:\n            _fail(\"PROVIDER_UNAVAILABLE\")\n        today = _today_new_york()\n        try:\n            calendar = xcals.get_calendar(EXCHANGE)\n        except Exception:\n            _fail(\"PROVIDER_ERROR\")\n        expected = _expected_sessions(calendar, today, UNIT)\n        start_text = expected[0].isoformat()\n        end_text = (expected[-1] + dt.timedelta(days=1)).isoformat()\n        try:\n            frame = yf.Ticker(SYMBOL).history(\n                start=start_text,\n                end=end_text,\n                interval=\"1d\",\n                auto_adjust=False,\n                actions=True,\n                timeout=TIMEOUT_SECONDS,\n            )\n        except Exception:\n            _fail(\"PROVIDER_ERROR\")\n        return expected, frame\n\n\n    expected, frame = _fetch_frame()\n    return _validate_frame(frame, expected)\n",
+    "pin": "7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b",
+    "script_path": "production/collectors/7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b/collect.py",
+    "status": "saved",
+    "collected": false,
+    "latest": null,
+    "last_attempt": null,
+    "command": ".venv/bin/python -I -m factorlab collect 7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b"
+  },
+  "list": {
+    "collectors": [
+      {
+        "pin": "7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b",
+        "spec": {
+          "columns": [
+            {
+              "name": "date",
+              "type": "TEXT"
+            },
+            {
+              "name": "open",
+              "type": "REAL"
+            },
+            {
+              "name": "high",
+              "type": "REAL"
+            },
+            {
+              "name": "low",
+              "type": "REAL"
+            },
+            {
+              "name": "close",
+              "type": "REAL"
+            },
+            {
+              "name": "volume",
+              "type": "INTEGER"
+            },
+            {
+              "name": "dividends",
+              "type": "REAL"
+            },
+            {
+              "name": "stock_splits",
+              "type": "REAL"
+            }
+          ],
+          "dependencies": [
+            "exchange-calendars==4.13.4",
+            "yfinance==0.2.40"
+          ],
+          "description": "Legacy yfinance source for QQQ: 10 calendar daily bars converted to collector protocol v1.",
+          "expected_rows": null,
+          "keys": [
+            "date"
+          ],
+          "provider": "yfinance",
+          "table": "bars",
+          "time_column": "date",
+          "title": "yfinance QQQ daily bars",
+          "version": 1
+        },
+        "script_sha256": "0cb0a71819228a02f421f1615418397bd63222f53d7825fc418f74cab3671780",
+        "script_path": "production/collectors/7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b/collect.py",
+        "collected": false,
+        "status": "saved",
+        "last_attempt": null,
+        "latest": null,
+        "command": ".venv/bin/python -I -m factorlab collect 7f369b49bd7a1953761b84a531ba3ac11c8bb6894cad9d5060cc93829d42a51b"
+      },
+      {
+        "pin": "e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4",
+        "spec": {
+          "columns": [
+            {
+              "name": "day",
+              "type": "TEXT"
+            },
+            {
+              "name": "value",
+              "type": "REAL"
+            }
+          ],
+          "dependencies": [],
+          "description": "两条离线记录",
+          "expected_rows": 2,
+          "keys": [
+            "day"
+          ],
+          "provider": "Fixture",
+          "table": "quotes",
+          "time_column": "day",
+          "title": "样本",
+          "version": 1
+        },
+        "script_sha256": "c643be48daecda1eb6a3543f2581a49d4dd74d0176796e4f8e839dd9d018afa1",
+        "script_path": "production/collectors/e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4/collect.py",
+        "collected": false,
+        "status": "saved",
+        "last_attempt": null,
+        "latest": null,
+        "command": ".venv/bin/python -I -m factorlab collect e2564b1272eb1f916b0ed5808a4cdda72cc7d7027966bb23a0f24487df5069e4"
+      }
+    ]
+  },
+  "INVALID_SPEC": {
+    "code": "PRODUCTION_INPUT_INVALID",
+    "message": "请核对需求、附件及日频数据格式。"
+  },
+  "INVALID_SCRIPT": {
+    "code": "PRODUCTION_INPUT_INVALID",
+    "message": "请核对需求、附件及日频数据格式。"
+  },
+  "COLLECTION_BUSY": {
+    "code": "STATE_LOCKED",
+    "message": "状态正由其他操作使用。请稍后重新确认启动。"
+  },
+  "COLLECTION_FAILED": {
+    "code": "PRODUCTION_UNAVAILABLE",
+    "message": "请核对任务参数和版本"
+  },
+  "INVALID_OUTPUT": {
+    "code": "PRODUCTION_UNAVAILABLE",
+    "message": "请核对任务参数和版本"
+  },
+  "INCOMPLETE_OUTPUT": {
+    "code": "PRODUCTION_UNAVAILABLE",
+    "message": "请核对任务参数和版本"
+  },
+  "ARTIFACT_INTEGRITY": {
+    "code": "ARTIFACT_INTEGRITY",
+    "message": "采集版本已损坏或不可读。"
+  },
+  "PRIVATE_TEST_SENTINEL": {
+    "code": "INVALID_REQUEST",
+    "message": "请核对任务参数和版本"
+  }
+}

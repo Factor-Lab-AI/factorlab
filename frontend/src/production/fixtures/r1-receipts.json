@@ -1,0 +1,517 @@
+{
+  "saved": {
+    "list": {
+      "collectors": [
+        {
+          "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+          "spec": {
+            "columns": [
+              {
+                "name": "value",
+                "type": "INTEGER"
+              },
+              {
+                "name": "note",
+                "type": "TEXT"
+              }
+            ],
+            "dependencies": [],
+            "description": "Offline integer keys",
+            "expected_rows": 5,
+            "keys": [
+              "value"
+            ],
+            "provider": "Fixture",
+            "table": "readings",
+            "time_column": null,
+            "title": "Synthetic integer boundaries",
+            "version": 1
+          },
+          "script_sha256": "2c09e85dfe3ddad9cac30cc44c813c455cc2af35e111b802607353d580dabc81",
+          "script_path": "production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/collect.py",
+          "collected": false,
+          "status": "saved",
+          "last_attempt": null,
+          "latest": null,
+          "command": ".venv/bin/python -I -m factorlab collect 459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa"
+        }
+      ]
+    },
+    "detail": {
+      "spec": {
+        "columns": [
+          {
+            "name": "value",
+            "type": "INTEGER"
+          },
+          {
+            "name": "note",
+            "type": "TEXT"
+          }
+        ],
+        "dependencies": [],
+        "description": "Offline integer keys",
+        "expected_rows": 5,
+        "keys": [
+          "value"
+        ],
+        "provider": "Fixture",
+        "table": "readings",
+        "time_column": null,
+        "title": "Synthetic integer boundaries",
+        "version": 1
+      },
+      "script_sha256": "2c09e85dfe3ddad9cac30cc44c813c455cc2af35e111b802607353d580dabc81",
+      "script": "def collect():\n    import os, time\n    if os.environ.get(\"SSA_FIXTURE_FAIL\") == \"1\":\n        time.sleep(3)\n        raise ValueError(\"synthetic failure\")\n    return [{\"value\": n, \"note\": None} for n in [-9007199254740993,-9007199254740991,9007199254740991,9007199254740992,9007199254740993]]\n",
+      "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+      "script_path": "production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/collect.py",
+      "status": "saved",
+      "collected": false,
+      "latest": null,
+      "last_attempt": null,
+      "command": ".venv/bin/python -I -m factorlab collect 459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa"
+    }
+  },
+  "cli": {
+    "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+    "status": "collected",
+    "collected": true,
+    "latest": {
+      "files": [
+        "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/artifact.sqlite",
+        "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/manifest.json"
+      ],
+      "release_sha256": "39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa",
+      "table": "readings",
+      "start": null,
+      "end": null,
+      "columns": [
+        {
+          "name": "value",
+          "type": "INTEGER"
+        },
+        {
+          "name": "note",
+          "type": "TEXT"
+        }
+      ],
+      "row_count": 5,
+      "collected_at": "2026-12-29T14:07:48.882664+00:00"
+    }
+  },
+  "collected": {
+    "list": {
+      "collectors": [
+        {
+          "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+          "spec": {
+            "columns": [
+              {
+                "name": "value",
+                "type": "INTEGER"
+              },
+              {
+                "name": "note",
+                "type": "TEXT"
+              }
+            ],
+            "dependencies": [],
+            "description": "Offline integer keys",
+            "expected_rows": 5,
+            "keys": [
+              "value"
+            ],
+            "provider": "Fixture",
+            "table": "readings",
+            "time_column": null,
+            "title": "Synthetic integer boundaries",
+            "version": 1
+          },
+          "script_sha256": "2c09e85dfe3ddad9cac30cc44c813c455cc2af35e111b802607353d580dabc81",
+          "script_path": "production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/collect.py",
+          "collected": true,
+          "status": "collected",
+          "last_attempt": {
+            "at": "2026-12-29T14:07:48.882664+00:00",
+            "error_code": null,
+            "status": "collected"
+          },
+          "latest": {
+            "files": [
+              "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/artifact.sqlite",
+              "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/manifest.json"
+            ],
+            "release_sha256": "39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa",
+            "table": "readings",
+            "start": null,
+            "end": null,
+            "columns": [
+              {
+                "name": "value",
+                "type": "INTEGER"
+              },
+              {
+                "name": "note",
+                "type": "TEXT"
+              }
+            ],
+            "row_count": 5,
+            "collected_at": "2026-12-29T14:07:48.882664+00:00"
+          },
+          "command": ".venv/bin/python -I -m factorlab collect 459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa"
+        }
+      ]
+    },
+    "detail": {
+      "spec": {
+        "columns": [
+          {
+            "name": "value",
+            "type": "INTEGER"
+          },
+          {
+            "name": "note",
+            "type": "TEXT"
+          }
+        ],
+        "dependencies": [],
+        "description": "Offline integer keys",
+        "expected_rows": 5,
+        "keys": [
+          "value"
+        ],
+        "provider": "Fixture",
+        "table": "readings",
+        "time_column": null,
+        "title": "Synthetic integer boundaries",
+        "version": 1
+      },
+      "script_sha256": "2c09e85dfe3ddad9cac30cc44c813c455cc2af35e111b802607353d580dabc81",
+      "script": "def collect():\n    import os, time\n    if os.environ.get(\"SSA_FIXTURE_FAIL\") == \"1\":\n        time.sleep(3)\n        raise ValueError(\"synthetic failure\")\n    return [{\"value\": n, \"note\": None} for n in [-9007199254740993,-9007199254740991,9007199254740991,9007199254740992,9007199254740993]]\n",
+      "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+      "script_path": "production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/collect.py",
+      "status": "collected",
+      "collected": true,
+      "latest": {
+        "files": [
+          "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/artifact.sqlite",
+          "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/manifest.json"
+        ],
+        "release_sha256": "39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa",
+        "table": "readings",
+        "start": null,
+        "end": null,
+        "columns": [
+          {
+            "name": "value",
+            "type": "INTEGER"
+          },
+          {
+            "name": "note",
+            "type": "TEXT"
+          }
+        ],
+        "row_count": 5,
+        "collected_at": "2026-12-29T14:07:48.882664+00:00"
+      },
+      "last_attempt": {
+        "at": "2026-12-29T14:07:48.882664+00:00",
+        "error_code": null,
+        "status": "collected"
+      },
+      "command": ".venv/bin/python -I -m factorlab collect 459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa"
+    }
+  },
+  "rows": {
+    "release_sha256": "39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa",
+    "table": "readings",
+    "columns": [
+      {
+        "name": "value",
+        "type": "INTEGER"
+      },
+      {
+        "name": "note",
+        "type": "TEXT"
+      }
+    ],
+    "rows": [
+      {
+        "value": -9007199254740993,
+        "note": null
+      },
+      {
+        "value": -9007199254740991,
+        "note": null
+      },
+      {
+        "value": 9007199254740991,
+        "note": null
+      },
+      {
+        "value": 9007199254740992,
+        "note": null
+      },
+      {
+        "value": 9007199254740993,
+        "note": null
+      }
+    ],
+    "page": 1,
+    "page_size": 5,
+    "total": 5
+  },
+  "running": {
+    "list": {
+      "collectors": [
+        {
+          "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+          "spec": {
+            "columns": [
+              {
+                "name": "value",
+                "type": "INTEGER"
+              },
+              {
+                "name": "note",
+                "type": "TEXT"
+              }
+            ],
+            "dependencies": [],
+            "description": "Offline integer keys",
+            "expected_rows": 5,
+            "keys": [
+              "value"
+            ],
+            "provider": "Fixture",
+            "table": "readings",
+            "time_column": null,
+            "title": "Synthetic integer boundaries",
+            "version": 1
+          },
+          "script_sha256": "2c09e85dfe3ddad9cac30cc44c813c455cc2af35e111b802607353d580dabc81",
+          "script_path": "production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/collect.py",
+          "collected": true,
+          "status": "running",
+          "last_attempt": {
+            "at": "2026-12-29T14:07:49.156320+00:00",
+            "error_code": null,
+            "status": "running"
+          },
+          "latest": {
+            "files": [
+              "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/artifact.sqlite",
+              "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/manifest.json"
+            ],
+            "release_sha256": "39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa",
+            "table": "readings",
+            "start": null,
+            "end": null,
+            "columns": [
+              {
+                "name": "value",
+                "type": "INTEGER"
+              },
+              {
+                "name": "note",
+                "type": "TEXT"
+              }
+            ],
+            "row_count": 5,
+            "collected_at": "2026-12-29T14:07:48.882664+00:00"
+          },
+          "command": ".venv/bin/python -I -m factorlab collect 459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa"
+        }
+      ]
+    },
+    "detail": {
+      "spec": {
+        "columns": [
+          {
+            "name": "value",
+            "type": "INTEGER"
+          },
+          {
+            "name": "note",
+            "type": "TEXT"
+          }
+        ],
+        "dependencies": [],
+        "description": "Offline integer keys",
+        "expected_rows": 5,
+        "keys": [
+          "value"
+        ],
+        "provider": "Fixture",
+        "table": "readings",
+        "time_column": null,
+        "title": "Synthetic integer boundaries",
+        "version": 1
+      },
+      "script_sha256": "2c09e85dfe3ddad9cac30cc44c813c455cc2af35e111b802607353d580dabc81",
+      "script": "def collect():\n    import os, time\n    if os.environ.get(\"SSA_FIXTURE_FAIL\") == \"1\":\n        time.sleep(3)\n        raise ValueError(\"synthetic failure\")\n    return [{\"value\": n, \"note\": None} for n in [-9007199254740993,-9007199254740991,9007199254740991,9007199254740992,9007199254740993]]\n",
+      "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+      "script_path": "production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/collect.py",
+      "status": "running",
+      "collected": true,
+      "latest": {
+        "files": [
+          "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/artifact.sqlite",
+          "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/manifest.json"
+        ],
+        "release_sha256": "39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa",
+        "table": "readings",
+        "start": null,
+        "end": null,
+        "columns": [
+          {
+            "name": "value",
+            "type": "INTEGER"
+          },
+          {
+            "name": "note",
+            "type": "TEXT"
+          }
+        ],
+        "row_count": 5,
+        "collected_at": "2026-12-29T14:07:48.882664+00:00"
+      },
+      "last_attempt": {
+        "at": "2026-12-29T14:07:49.156320+00:00",
+        "error_code": null,
+        "status": "running"
+      },
+      "command": ".venv/bin/python -I -m factorlab collect 459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa"
+    }
+  },
+  "cli_failure": {
+    "error": "COLLECTION_FAILED"
+  },
+  "failed": {
+    "list": {
+      "collectors": [
+        {
+          "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+          "spec": {
+            "columns": [
+              {
+                "name": "value",
+                "type": "INTEGER"
+              },
+              {
+                "name": "note",
+                "type": "TEXT"
+              }
+            ],
+            "dependencies": [],
+            "description": "Offline integer keys",
+            "expected_rows": 5,
+            "keys": [
+              "value"
+            ],
+            "provider": "Fixture",
+            "table": "readings",
+            "time_column": null,
+            "title": "Synthetic integer boundaries",
+            "version": 1
+          },
+          "script_sha256": "2c09e85dfe3ddad9cac30cc44c813c455cc2af35e111b802607353d580dabc81",
+          "script_path": "production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/collect.py",
+          "collected": true,
+          "status": "failed",
+          "last_attempt": {
+            "at": "2026-12-29T14:07:52.215221+00:00",
+            "error_code": "COLLECTION_FAILED",
+            "status": "failed"
+          },
+          "latest": {
+            "files": [
+              "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/artifact.sqlite",
+              "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/manifest.json"
+            ],
+            "release_sha256": "39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa",
+            "table": "readings",
+            "start": null,
+            "end": null,
+            "columns": [
+              {
+                "name": "value",
+                "type": "INTEGER"
+              },
+              {
+                "name": "note",
+                "type": "TEXT"
+              }
+            ],
+            "row_count": 5,
+            "collected_at": "2026-12-29T14:07:48.882664+00:00"
+          },
+          "command": ".venv/bin/python -I -m factorlab collect 459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa"
+        }
+      ]
+    },
+    "detail": {
+      "spec": {
+        "columns": [
+          {
+            "name": "value",
+            "type": "INTEGER"
+          },
+          {
+            "name": "note",
+            "type": "TEXT"
+          }
+        ],
+        "dependencies": [],
+        "description": "Offline integer keys",
+        "expected_rows": 5,
+        "keys": [
+          "value"
+        ],
+        "provider": "Fixture",
+        "table": "readings",
+        "time_column": null,
+        "title": "Synthetic integer boundaries",
+        "version": 1
+      },
+      "script_sha256": "2c09e85dfe3ddad9cac30cc44c813c455cc2af35e111b802607353d580dabc81",
+      "script": "def collect():\n    import os, time\n    if os.environ.get(\"SSA_FIXTURE_FAIL\") == \"1\":\n        time.sleep(3)\n        raise ValueError(\"synthetic failure\")\n    return [{\"value\": n, \"note\": None} for n in [-9007199254740993,-9007199254740991,9007199254740991,9007199254740992,9007199254740993]]\n",
+      "pin": "459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa",
+      "script_path": "production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/collect.py",
+      "status": "failed",
+      "collected": true,
+      "latest": {
+        "files": [
+          "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/artifact.sqlite",
+          "artifacts/state/0b4f2388d24a42500381db52ea1c8898efcdfa8d235728c12f4e68365865fc90/production/collectors/459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa/39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa/manifest.json"
+        ],
+        "release_sha256": "39722e74e877e0849566c4f95bf3ff91596714add9533a6772e215aa8ae2d8fa",
+        "table": "readings",
+        "start": null,
+        "end": null,
+        "columns": [
+          {
+            "name": "value",
+            "type": "INTEGER"
+          },
+          {
+            "name": "note",
+            "type": "TEXT"
+          }
+        ],
+        "row_count": 5,
+        "collected_at": "2026-12-29T14:07:48.882664+00:00"
+      },
+      "last_attempt": {
+        "at": "2026-12-29T14:07:52.215221+00:00",
+        "error_code": "COLLECTION_FAILED",
+        "status": "failed"
+      },
+      "command": ".venv/bin/python -I -m factorlab collect 459843c9b22199448a0b5831895c19bdb175e1c4abd85f93188eb673291274fa"
+    }
+  },
+  "not_found": {
+    "code": "NOT_FOUND",
+    "message": "未找到采集脚本或采集版本。"
+  }
+}

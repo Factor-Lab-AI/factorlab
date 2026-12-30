@@ -1,0 +1,130 @@
+{
+  "collectors": [
+    {
+      "pin": "2294275cea5725f30d903892a328c6f1ef11d0602cfe7861c5968628fd51b56a",
+      "spec": {
+        "columns": [
+          {
+            "name": "day",
+            "type": "TEXT"
+          },
+          {
+            "name": "station",
+            "type": "TEXT"
+          },
+          {
+            "name": "units",
+            "type": "INTEGER"
+          }
+        ],
+        "dependencies": [],
+        "description": "离线读取合成 CSV，按日期查看站点 B01 的用量。",
+        "expected_rows": 12,
+        "keys": [
+          "day"
+        ],
+        "provider": "BlueFeed",
+        "table": "daily_usage",
+        "time_column": "day",
+        "title": "BlueFeed · 站点日用量",
+        "version": 1
+      },
+      "script_sha256": "03821e97c929a191499ef71c5be568eac51e65a516dc5b66ea3367516a5befa1",
+      "script_path": "production/collectors/2294275cea5725f30d903892a328c6f1ef11d0602cfe7861c5968628fd51b56a/collect.py",
+      "collected": true,
+      "status": "collected",
+      "last_attempt": {
+        "at": "2026-12-29T14:06:32.444512+00:00",
+        "error_code": null,
+        "status": "collected"
+      },
+      "latest": {
+        "files": [
+          "artifacts/state/e3a2733de9d570ee3a114fbaab7e812ce106eb3253872b24c88cf8d274b19403/production/collectors/2294275cea5725f30d903892a328c6f1ef11d0602cfe7861c5968628fd51b56a/6f23f710be8c46a5ed7e27f3c99ff2e65ba14ad1d6fda54240e2a6b751a11abe/artifact.sqlite",
+          "artifacts/state/e3a2733de9d570ee3a114fbaab7e812ce106eb3253872b24c88cf8d274b19403/production/collectors/2294275cea5725f30d903892a328c6f1ef11d0602cfe7861c5968628fd51b56a/6f23f710be8c46a5ed7e27f3c99ff2e65ba14ad1d6fda54240e2a6b751a11abe/manifest.json"
+        ],
+        "release_sha256": "6f23f710be8c46a5ed7e27f3c99ff2e65ba14ad1d6fda54240e2a6b751a11abe",
+        "table": "daily_usage",
+        "start": "2026-01-01",
+        "end": "2026-01-12",
+        "columns": [
+          {
+            "name": "day",
+            "type": "TEXT"
+          },
+          {
+            "name": "station",
+            "type": "TEXT"
+          },
+          {
+            "name": "units",
+            "type": "INTEGER"
+          }
+        ],
+        "row_count": 12,
+        "collected_at": "2026-12-29T14:06:32.444512+00:00"
+      },
+      "command": ".venv/bin/python -I -m factorlab collect 2294275cea5725f30d903892a328c6f1ef11d0602cfe7861c5968628fd51b56a"
+    },
+    {
+      "pin": "8b49e3ce688439b9dc9f029b996ea9c79dc15ed1347821492df8dca3373d11ee",
+      "spec": {
+        "columns": [
+          {
+            "name": "date",
+            "type": "TEXT"
+          },
+          {
+            "name": "open",
+            "type": "REAL"
+          },
+          {
+            "name": "high",
+            "type": "REAL"
+          },
+          {
+            "name": "low",
+            "type": "REAL"
+          },
+          {
+            "name": "close",
+            "type": "REAL"
+          },
+          {
+            "name": "volume",
+            "type": "INTEGER"
+          },
+          {
+            "name": "dividends",
+            "type": "REAL"
+          },
+          {
+            "name": "stock_splits",
+            "type": "REAL"
+          }
+        ],
+        "dependencies": [
+          "exchange-calendars==4.13.4",
+          "yfinance==0.2.40"
+        ],
+        "description": "Legacy yfinance source for QQQ: 10 sessions daily bars converted to collector protocol v1.",
+        "expected_rows": null,
+        "keys": [
+          "date"
+        ],
+        "provider": "yfinance",
+        "table": "bars",
+        "time_column": "date",
+        "title": "yfinance QQQ daily bars",
+        "version": 1
+      },
+      "script_sha256": "5f4c7cf1335b795ac44a656f0966ef014c8a2813678bd75d29b73dd63057ec60",
+      "script_path": "production/collectors/8b49e3ce688439b9dc9f029b996ea9c79dc15ed1347821492df8dca3373d11ee/collect.py",
+      "collected": false,
+      "status": "saved",
+      "last_attempt": null,
+      "latest": null,
+      "command": ".venv/bin/python -I -m factorlab collect 8b49e3ce688439b9dc9f029b996ea9c79dc15ed1347821492df8dca3373d11ee"
+    }
+  ]
+}

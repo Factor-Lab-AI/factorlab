@@ -1,0 +1,44 @@
+{
+  "save-exclusive": {
+    "status": 422,
+    "body": {
+      "code": "STATE_LOCKED",
+      "message": "状态正由其他操作使用。请稍后重新确认启动。"
+    }
+  },
+  "save-immediate": {
+    "status": 422,
+    "body": {
+      "code": "PRODUCTION_UNAVAILABLE",
+      "message": "请核对任务参数和版本"
+    }
+  },
+  "detail-exclusive": {
+    "status": 422,
+    "body": {
+      "code": "STATE_LOCKED",
+      "message": "状态正由其他操作使用。请稍后重新确认启动。"
+    }
+  },
+  "rows-exclusive": {
+    "status": 422,
+    "body": {
+      "code": "STATE_LOCKED",
+      "message": "状态正由其他操作使用。请稍后重新确认启动。"
+    }
+  },
+  "transfer-exclusive": {
+    "status": 422,
+    "body": {
+      "code": "STATE_LOCKED",
+      "message": "状态正由其他操作使用。请稍后重新确认启动。"
+    }
+  },
+  "transfer-immediate": {
+    "status": 422,
+    "body": {
+      "code": "PRODUCTION_UNAVAILABLE",
+      "message": "请核对任务参数和版本"
+    }
+  }
+}

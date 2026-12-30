@@ -99,7 +99,8 @@ def test_failure_between_rename_and_registration_rolls_back_without_duplicate(wo
             isolated.setattr(ledger, "register", fault)
             post(c, "save", cmd, "commit1", "PRODUCTION_UNAVAILABLE")
         assert boot(c) == info
-        assert c.get("/api/studio/production/" + draft["release_sha256"]).status_code == 422
+        response = c.get("/api/studio/production/" + draft["release_sha256"])
+        assert (response.status_code, response.json()["code"]) == (422, "PRODUCTION_SCOPE")
         r = post(c, "save", cmd, "commit1")
         assert r == post(c, "save", cmd, "commit1") and boot(c)["revision"] == 1
         assert len(boot(c)["releases"]) == 1

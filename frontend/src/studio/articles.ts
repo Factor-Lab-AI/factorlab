@@ -157,13 +157,21 @@ export const articles: Record<GuideTopic, Article> = {
   },
   data: {
     title: ["数据版本与血缘","Data versions and lineage"],
-    keywords: "血缘 行情 版本 数据 上游 D F M S B 依赖 数据中心 新建 AI 修改 L1 bars 对话 生产 lineage data center releases bars fills production chat",
+    keywords: "血缘 行情 版本 数据 上游 D F M S B 依赖 数据中心 新建 AI 修改 L1 bars 对话 生产 lineage data center releases bars fills production chat 采集脚本 collector collect.py 转存 旧 pin 采样",
     intro: ["沿着当前项目的发布记录，确认一次回放使用了哪些输入。","Follow published inputs to understand which data a replay used."],
     steps: [
       ["在数据中心点选数据、因子、模型、策略或回放层卡片；选中层会高亮，样例版本和预览表会一起更新。","In Data center, tap a data, factor, model, strategy or replay card. The active layer highlights and the sample version and table preview update together."],
       ["点直接依赖可查看上游版本和数据表。由已有行情修改或复制的版本会标出原版，从零新建的行情没有父版本。","Choose a direct input to inspect its version and table. Edits and copies point to the original release. Prices created from scratch have no parent."],
       ["选择数据表，逐页查看记录。筛选只作用于当前页，列名和数据原样显示。","Choose a table and browse records page by page. Filtering applies to the current page. Column names and data are unchanged."],
       ["点「＋」从零新建。查看其他层或仅含财报的版本时，点页首「新建数据源」。只有「AI 修改」需要先选带 bars 的 L1 行情。","Use + to start from scratch. On another layer or a reports-only release, choose New source at the top. Only AI edit requires an L1 release with bars."],
+      [
+        "数据中心「采集脚本」列出项目采集脚本的标题、来源、脚本路径与摘要、状态和已采集标志、最近尝试及上次有效版本（表、行数、范围、文件、发布摘要）与可直接复制的本地命令；点击可打开详情查看完整脚本原文、表结构和分页样本。超出 JavaScript 安全整数范围（±9,007,199,254,740,991）的整数以完整十进制文本显示。刷新、重试和翻页只发送读取请求，不会自动执行、联网或转存。若详情或样本提示系统正忙，稍后点击该提示旁的「重试」。",
+        "Collection scripts in Data center lists each project collection script with its title, provider, script path and digest, status and collected flag, last attempt, last valid snapshot (table, rows, range, files and release digest) and a copyable local command. Open details to review the full script text, table schema and paged samples. Integers outside JavaScript’s safe range (±9,007,199,254,740,991) are displayed as exact decimal text. Refresh, retry and paging only send read requests and never execute, fetch data or transfer automatically. If details or samples report that the system is busy, wait and select Retry beside the message.",
+      ],
+      [
+        "在「已保存的数据源」中，未转存的旧 yfinance 来源会显示转存入口：先取得并审阅转换后的完整脚本预览，确认后才写入项目采集脚本；刷新或读取不会自动转存，旧 pin 与旧脚本摘要保持可见，转存成功后显示新的采集状态、命令和读回信息。运行采集命令后可折叠再展开旧来源，读取最新结果。若确认转存时提示系统正忙，预览会保留，稍后可再次确认。若转存结果未知，请先点「核对来源记录」，再决定是否手动重试。",
+        "Under Saved data sources, a legacy yfinance source that has not been transferred shows a transfer entry: first preview and review the full converted script, then confirm to save the project collection script. Reading or refreshing never transfers automatically; the legacy pin and script digest stay visible, and after transfer the mapped collector status, command and readback are shown. After collecting locally, collapse and reopen the legacy source to read the latest result. If transfer confirmation reports that the system is busy, the preview stays open so you can confirm again later. If the transfer outcome is unknown, choose Check source record before retrying manually.",
+      ],
     ],
     example: ["从 B 回放检查 S 策略，再查看 M 模型、F 因子和 D 数据。","Trace B replay to S strategy, M model, F factor and D data."],
     fix: ["找不到行时，请清除筛选并检查层级。从零新建无需先选行情。查看外部采集定义时，请打开「已保存的数据源」。","Clear the filter and check the layer if rows are missing. Start a new source without selecting a price release. Find external collection plans under Saved data sources."],
@@ -171,7 +179,7 @@ export const articles: Record<GuideTopic, Article> = {
   },
   produce: {
     title: ["用对话制作 L1 行情","Author market data with chat"],
-    keywords: "L1 行情 对话 新建 修改 AI 文字 生成 数据源 附件 CSV 模型 推理强度 离线 内置规则 确认 预览 脚本 产物 校验 保存 新版本 原版本 取消 停止 回执 produce production chat attach model effort preview save",
+    keywords: "L1 行情 对话 新建 修改 AI 文字 生成 数据源 附件 CSV 模型 推理强度 离线 内置规则 确认 预览 脚本 产物 校验 保存 新版本 原版本 取消 停止 回执 produce production chat attach model effort preview save 采集脚本 采集方案 collector collect.py collect 依赖 沙箱 联网 转存 source_id current.json",
     intro: ["在数据中心点 ＋ 或「新建数据源」从空白开始，选中带 bars 的行情后可用 AI 修改。","Use + or New source in Data center to start from scratch. Select a release with bars for AI edit."],
     steps: [
       ["默认「从零新建」，可以直接输入“创建 3 只虚构证券、10 个交易日的合成日线”。独立来源可以保存，之后点「AI 修改」继续调整。研究窗口不匹配会另行提示。", "From scratch is the default for new sources. Try “Create synthetic daily bars for 3 symbols and 10 trading days”. Save the independent source and use AI edit to change it later. A warning indicates when the current study needs a different time window."],
@@ -179,14 +187,40 @@ export const articles: Record<GuideTopic, Article> = {
       ["也可以选当前行情、合成行情、示例 CSV，或用回形针添加本地 CSV 和一份不超过 4 KiB 的 TXT/MD 字段映射。", "Alternatively choose current prices, synthetic data or the example CSV, or attach local CSV files and one optional TXT/MD field mapping of up to 4 KiB."],
       ["点示例建议会把文案填入输入框而不会发送；Enter 发送，Shift + Enter 换行，输入法组字时不发送。本地 CSV 每次最多 5 份附件，单份 CSV 不超过 768 KiB。更换数据源或附件会清除上次草稿的保存状态并按新的上下文继续；修改输入框文字后也不能直接保存旧草稿。","Example suggestions fill the input without sending. Enter sends, Shift + Enter adds a line, and IME composition does not send. Local CSV accepts up to 5 files in total and 768 KiB per CSV. Changing the source or attachments clears the previous draft’s save state and starts a new context; editing the input text also prevents saving the old draft directly."],
       chatModelStep,
-      ["内置离线规则不调用外部模型。使用外部模型时，输入框下方显示接收通道，点「查看范围」核对本轮文本、模型、强度、字段和计数。点击发送或按 Enter 仅授权本轮，可能计费，附件原文、行情原始行和脚本不会隐式发送。", "Built-in offline rules make no external model call. View scope shows the channel, message, model, effort, field names and counts. Click Send or press Enter to authorize this turn only. Charges may apply. Attachment contents, raw rows and original scripts stay local."],
-      ["CHANNEL_OUTPUT_PARSE_FAILED 表示回复不是单个有效 JSON，CHANNEL_OUTPUT_SCHEMA_INVALID 表示字段或取值不符合要求。输入会保留，可改写后手动重新发送，系统不会自动重试或提高强度。", "CHANNEL_OUTPUT_PARSE_FAILED means the reply could not be parsed as one JSON object. CHANNEL_OUTPUT_SCHEMA_INVALID means the fields or values are invalid. Edit the preserved message and send again. There is no automatic retry or effort increase."],
+      ["内置离线规则不调用外部模型。使用外部模型时，输入框下方显示接收通道，点「查看范围」核对本轮文本、模型、强度、字段和计数。使用当前行情时，规划提示说明本地核验的可用操作，具体版本标识留在本地。点击发送或按 Enter 仅授权本轮，可能计费，附件原文、行情原始行和脚本不会隐式发送。", "Built-in offline rules make no external model call. View scope shows the channel, message, model, effort, field names and counts. For current data the planner receives locally verified operations. Version identifiers stay local. Click Send or press Enter to authorize this turn only. Charges may apply. Attachment contents, raw rows and original scripts stay local."],
+      ["只查数据时会得到说明或追问。复制时先选行情，追加交易日需要可复现的合成序列。导入 CSV 会在本地校验原表。新建本地采集脚本时若未给文件名，请核对预览约定的项目相对文件名，运行前自行放好文件。", "Data questions return information or a clarification. Select a snapshot before copying. Appending sessions requires reproducible synthetic data. CSV inputs are checked locally. If you omit a local collector filename, review the proposed project-relative filename and supply that file before running."],
+      ["导入 CSV 或修改当前行情时，若明确要求调整收盘可知时间但未指定分钟数，请在预览里核对建议值，确认后才保存。", "When importing CSV or editing current data, if you request a close availability change without specifying minutes, review the proposed delay and confirm to save."],
+      ["CHANNEL_OUTPUT_PARSE_FAILED 表示回复不是单个有效 JSON，CHANNEL_OUTPUT_SCHEMA_INVALID 表示字段或取值不符合要求。复制、导入、延迟或追加与本轮明确要求不符时不会生成预览。输入会保留，可改写后手动重新发送，系统不会自动重试或提高强度。", "CHANNEL_OUTPUT_PARSE_FAILED means the reply could not be parsed as one JSON object. CHANNEL_OUTPUT_SCHEMA_INVALID means the fields or values are invalid. A copy, import, delay or extension that does not match the requested change produces no preview. Edit the preserved message and send again. There is no automatic retry or effort increase."],
       ["发送后显示真实状态，可停止生成并保留输入；停止会放弃该次结果并忽略迟到响应，不自动保存。","After sending, watch the real status. You can stop generation to keep the input; stopping discards that result, ignores late replies and never saves automatically."],
       ["在行情草稿中预览样本、行数、脚本差异和产物。原项目脚本只显示重建示意。保存前会核对日频结构、事件与可知时间、清单及脚本。第五项是普通版本的研究窗口校验或独立来源校验。若出现 NO_CLOSE_AT_SIGNAL，收盘信号时点没有可用的当日收盘价，L1 数据仍可保存，依赖该价格的研究可能无法训练。", "Review sample rows, counts, script changes and artifacts. The original project script is shown as a reconstruction. Saving checks daily structure, event timing, the manifest and the script. The fifth check is the research window for ordinary releases or the independent source check for standalone data. NO_CLOSE_AT_SIGNAL means the close is unavailable at the close signal. L1 data can still be saved, but a study that needs this price may fail to train."],
       ["核对基准版本，点「保存为新版本」并确认。保存后会打开新版本。普通版本成为默认行情，独立来源保留原默认选择。原行情、既有研究、回放和模拟账户不变。回执未知时先查操作记录，版本冲突时重新生成。","Check the baseline and choose Save as new version, then confirm. The saved version opens in Data center. An ordinary release becomes the default. Saving an independent source keeps the default selection unchanged. The original release, studies, replays and accounts stay intact. Check the activity log if the outcome is unknown. Generate again if versions conflict."],
+      [
+        "新建来源并明确要求采集时，对话可生成任意来源的采集方案（collector）。先审阅完整脚本、来源、依赖和访问需求；保存前不会自动保存、运行或联网，Studio 不会执行采集脚本。",
+        "When a new source explicitly asks for collection, chat can generate a collector plan for any source. Review the full script, source, dependencies and access needs first; nothing is saved, run or fetched automatically before you confirm, and Studio never executes the collector script.",
+      ],
+      [
+        "新脚本若直接使用仅在同级函数内部导入的名称，预览和保存会被拒绝。请让用到该名称的函数各自导入或传参，再审阅新草稿。仍可查看旧脚本及最近失败记录。静态检查不能保证运行成功。",
+        "Preview and save reject new scripts that directly use a name imported only inside a sibling function. Import it in each function or pass it as an argument, then review the new draft. You can still view existing scripts and their latest failure. Static checks cannot guarantee a successful run.",
+      ],
+      [
+        "确认保存时只提交服务端草稿标识（draft_id、revision、pin），不发送脚本正文。服务端按来源 ID 将脚本保存到项目 production/collectors/<source_id>/collect.py；同内容幂等，遇到来源冲突时会保留预览，可在核对后手动确认重试。若提示系统正忙，预览会保留，稍后可再次确认保存。版本或草稿过期时需重新生成。保存不会自动重试。保存不改插件注册或原生产脚本。",
+        "Confirming sends only the server-validated draft identity (draft_id, revision, pin), never the script text. The server saves the script under the project at production/collectors/<source_id>/collect.py; identical content is idempotent while a source conflict keeps the preview available for a manual retry after review. If the system is busy, the preview stays open so you can confirm the save again later. Generate a new draft if the revision or draft has expired. Saving never retries automatically. Saving does not change plugin registration or existing production scripts.",
+      ],
+      [
+        "请在项目根目录的本地终端由你自己执行 .venv/bin/python -I -m factorlab collect <source_id> [--project DIR]。依赖需由你确认并自行安装，框架不会隐式安装；脚本以你的用户权限运行，可联网或访问本地资源，不是沙箱，请先审阅完整脚本并决定是否运行。",
+        "Run .venv/bin/python -I -m factorlab collect <source_id> [--project DIR] yourself in a local terminal at the project root. Review and install dependencies yourself because the framework never installs them; the script runs with your user permissions, can access the network or local resources and is not sandboxed, so review the full script before deciding to run it.",
+      ],
+      [
+        "运行成功后框架自动校验并登记 SQLite 快照与 manifest，可在数据中心「采集脚本」读回最新有效版本、表、行数、范围、文件、摘要和分页样本。运行失败保留上次有效版本并记录脱敏错误码；完整性错误拒读且不显示为已采集。采集 ≠ 研究发布，不改变 current.json 或 L1 发布，用于研究前仍须 L1 校验与发布。",
+        "After a successful local run the framework validates and registers the SQLite snapshot and manifest; read back the last valid snapshot, table, rows, range, files, digest and paged samples under Collection scripts in Data center. A failure keeps the last valid snapshot and records a safe error code; integrity errors refuse reading and are never shown as collected. Collection is not a research release: it does not change current.json or L1 releases, and research use still requires L1 validation and publication.",
+      ],
+      [
+        "「已保存的数据源」中未转存的旧 yfinance 来源可显式转存到项目采集脚本：先点击生成转换预览并审阅完整 collect() 脚本，再确认后写入项目的 production/collectors 目录。转存不改变旧 pin 或旧脚本，也不会执行脚本或联网；读取或刷新页面不会自动预览或转存。",
+        "A legacy yfinance source that has not been transferred can be explicitly transferred from Saved data sources: first generate a conversion preview and review the full collect() script, then confirm to write it under production/collectors in the project. Transfer does not change the legacy pin or script, never executes the script or accesses the network, and reading or refreshing the page never triggers a preview or transfer.",
+      ],
     ],
     example: ["在内置合成行情上先发送「追加 5 个交易日」，再发送「收盘后 3 分钟才可知」，即可比较每次草稿的差异。","On built-in sample data, send Append 5 sessions, then make close bars available 3 minutes after close, and compare each draft."],
-    fix: ["内置规则无法理解时请调整需求或改用示例 CSV；附件超过名称、大小或编码限制时会直接拒绝，不会读取本机路径。保存或发送失去回执时不要重复提交，先核对操作记录与版本列表。","If built-in rules cannot understand a request, adjust it or use example CSV. Attachments beyond name, size or encoding limits are rejected without reading local paths. After a lost receipt, check the activity log and version list instead of resubmitting."],
+    fix: ["内置规则无法理解时请调整需求或改用示例 CSV；附件超过名称、大小或编码限制时会直接拒绝，不会读取本机路径。保存或发送失去回执时不要重复提交，先核对操作记录与版本列表。保存或转存遇到来源冲突时，请核对预览后手动确认。遇到修订过期或草稿失效时，请重新生成预览。采集失败保留上次有效版本。","If built-in rules cannot understand a request, adjust it or use example CSV. Attachments beyond name, size or encoding limits are rejected without reading local paths. After a lost receipt, check the activity log and version list instead of resubmitting. If saving or transferring encounters a source conflict, review the preview and confirm manually. If the revision or draft has expired, generate a new preview. A failed collection keeps the last valid snapshot."],
     related: ["data","models","records","compose"],
   },
   handoff: {

@@ -27,9 +27,32 @@ def _command_object(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
-def _public(exc: Exception, diagnostics) -> SixError:
-    code = diagnostics.public_code(str(exc)) if diagnostics else "INVALID_REQUEST"
-    conflict = "CONFLICT" in code or code.startswith("STALE") or code == "AGENT_SETTINGS_STALE"
+# Collector protocol errors reuse existing public codes at the Studio boundary.
+_COLLECTOR_CODES = {
+    "INVALID_SPEC": "PRODUCTION_INPUT_INVALID",
+    "INVALID_SCRIPT": "PRODUCTION_INPUT_INVALID",
+    "SOURCE_CONFLICT": "REQUEST_CONFLICT",
+    "SOURCE_NOT_FOUND": "NOT_FOUND",
+    "SOURCE_INTEGRITY": "ARTIFACT_UNAVAILABLE",
+    "COLLECTION_BUSY": "STATE_LOCKED",
+    "COLLECTION_FAILED": "PRODUCTION_UNAVAILABLE",
+    "INVALID_OUTPUT": "PRODUCTION_UNAVAILABLE",
+    "INCOMPLETE_OUTPUT": "PRODUCTION_UNAVAILABLE",
+}
+
+
+def _public(exc: Exception, diagnostics, *, scope_conflict: bool = True) -> SixError:
+    raw = str(exc)
+    if raw == "ARTIFACT_INTEGRITY":
+        return SixError(raw, "采集版本已损坏或不可读。", 422)
+    code = _COLLECTOR_CODES.get(raw, raw)
+    code = diagnostics.public_code(code) if diagnostics else "INVALID_REQUEST"
+    conflict = (
+        "CONFLICT" in code
+        or code.startswith("STALE")
+        or code == "AGENT_SETTINGS_STALE"
+        or (scope_conflict and code == "PRODUCTION_SCOPE")
+    )
     messages = {
         "AGENT_INVALID": "请核对智能体、模型和推理强度。",
         "AGENT_SETTINGS_STALE": "智能体设置已由其他页面修改，请刷新后重试。",
@@ -48,9 +71,12 @@ def _public(exc: Exception, diagnostics) -> SixError:
         "CHANNEL_OUTPUT_PARSE_FAILED": "未能解析单个 JSON 回复。请简化需求后手动重新发送。",
         "CHANNEL_OUTPUT_SCHEMA_INVALID": "回复不符合行情配方或澄清问题格式。请明确来源和操作后手动重新发送。",
         "CALL_LIMIT": "已达到调用上限，请人工接管。",
-        "PRODUCTION_SCOPE": "所选版本或来源不可用，请重新选择行情数据。",
+        "NOT_FOUND": "未找到采集脚本或采集版本。",
+        "ARTIFACT_UNAVAILABLE": "采集脚本或采集版本已损坏或不可读。",
+        "PRODUCTION_SCOPE": "当前运行已变化，请刷新后重试。",
+        "STALE_REVISION": "草稿修订已过期，请重新生成。",
         "PRODUCTION_UNKNOWN": "上次调用结果未确认，请核对记录，不要重复发送。",
-        "PRODUCTION_INVALID_DRAFT": "草稿或其文件已失效，请重新生成。",
+        "PRODUCTION_INVALID_DRAFT": "草稿不可保存。",
         "PRODUCTION_SKILL_UNAVAILABLE": "数据生成 Skill 缺失或校验失败，请检查安装包。",
         "PRODUCTION_FILES_REQUIRED": "请补齐交易日历、成分和行情三份 CSV。",
         "PRODUCTION_INPUT_INVALID": "请核对需求、附件及日频数据格式。",
@@ -77,7 +103,7 @@ def _public(exc: Exception, diagnostics) -> SixError:
     return SixError(
         code,
         messages.get(code, "请求与当前状态冲突" if conflict else "请核对任务参数和版本"),
-        409 if conflict else 422,
+        404 if code == "NOT_FOUND" else 409 if conflict else 422,
     )
 
 
@@ -174,7 +200,7 @@ def mount(app: FastAPI, runtime: object, dist: Path | None = None) -> None:
                                 version.prices, "", version.manifest())
             return read_table_page(artifact, fields.get("table", ""), page=page, page_size=size)
         except (OSError, ValueError) as exc:
-            raise _public(exc, diagnostics) from exc
+            raise _public(exc, diagnostics, scope_conflict=False) from exc
 
     @app.get("/api/studio/production/sources/{pin}")
     def source_definition(pin: str, request: Request):
@@ -191,6 +217,38 @@ def mount(app: FastAPI, runtime: object, dist: Path | None = None) -> None:
             raise SixError("INVALID_QUERY", "不接受额外查询参数。")
         try:
             return runtime.production.detail(pin)
+        except (OSError, ValueError) as exc:
+            raise _public(exc, diagnostics, scope_conflict=False) from exc
+
+    @app.get("/api/studio/collectors")
+    def collectors(request: Request):
+        if request.query_params:
+            raise SixError("INVALID_QUERY", "不接受额外查询参数。")
+        try:
+            return runtime.production.collectors()
+        except (OSError, ValueError) as exc:
+            raise _public(exc, diagnostics) from exc
+
+    @app.get("/api/studio/collectors/{pin}")
+    def collector_detail(pin: str, request: Request):
+        if request.query_params:
+            raise SixError("INVALID_QUERY", "不接受额外查询参数。")
+        try:
+            return runtime.production.collector(pin)
+        except (OSError, ValueError) as exc:
+            raise _public(exc, diagnostics) from exc
+
+    @app.get("/api/studio/collectors/{pin}/rows")
+    def collector_rows(pin: str, request: Request):
+        from .app import _page_number, _query
+
+        fields = _query(request, {"release_sha256", "page", "page_size"})
+        page = _page_number(fields.get("page"), default=1, lower=1, upper=10_000_000)
+        size = _page_number(fields.get("page_size"), default=50, lower=1, upper=100)
+        try:
+            return runtime.production.collector_rows(
+                pin, page=page, page_size=size, release_sha256=fields.get("release_sha256", "")
+            )
         except (OSError, ValueError) as exc:
             raise _public(exc, diagnostics) from exc
 

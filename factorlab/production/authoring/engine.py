@@ -363,6 +363,19 @@ def _append_synthetic(
     )
 
 
+def supports_append(base: DailyData, count: int, delay: int | None = None) -> bool:
+    """Check the requested scope locally with the same rules as preview; expose no rows."""
+    if not 1 <= count <= 365 or len(base.sessions) + count > 3650:
+        return False
+    if len(base.bars) + count * len({m["sid"] for m in base.membership}) > 20000:
+        return False
+    try:
+        _append_synthetic(base, count, delay)
+    except ValueError:
+        return False
+    return True
+
+
 def make_data(
     source: str,
     files: dict[str, str],

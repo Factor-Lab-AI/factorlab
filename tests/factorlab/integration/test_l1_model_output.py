@@ -100,3 +100,40 @@ else:
     assert answer == {"ok": True, "status": "clarify", "answer": "请说明要查看的字段。"}
     assert len(calls.read_text().splitlines()) == 2
     assert not client.get("/api/studio/production").json()["releases"]
+
+
+def test_information_query_instruction_requires_one_question_field():
+    summary = "已有两张表，共 240 行。"
+    follow_up = "需要查看哪些字段？"
+    with pytest.raises(ValueError, match="^CHANNEL_OUTPUT_SCHEMA_INVALID$"):
+        planner._reply(json.dumps({"answer": summary, "question": follow_up}))
+    question = {"question": summary + follow_up}
+    accepted = planner._reply(json.dumps(question))
+    guidance = _instruction("这里有那些数据").partition("Information-only:")[2].partition('Use {"question"')[0]
+    required = (
+        "use only supplied facts; do not guess",
+        "summary of supplied tables, fields and counts and any necessary follow-up",
+        "one non-empty question string (at most 500 characters)",
+        "only the question field; no answer, action, recipe or code",
+    )
+    problems = [phrase for phrase in required if phrase not in guidance]
+    if accepted != question:
+        problems.append("Valid single-field reply was rejected")
+    assert not problems, problems
+
+
+def test_studio_information_guidance_is_exclusive():
+    messages = ("这里有那些数据", "当前有哪些字段？", "What tables are available?",
+                "收盘延迟八分钟", "请先问我需要修改什么", "请导入三张表")
+    prompts = [_instruction(text) for text in messages]
+    assert [("Information-only:" in p, "otherwise" in p) for p in prompts] == [
+        (True, False), (True, False), (True, False), (False, True), (False, False), (False, True)
+    ] and "question" in prompts[4] and "recipe" not in prompts[4]
+
+
+def _instruction(message):
+    from factorlab.six.authoring.inputs import Files
+
+    body = dict(source="sample", mode="new", message=message, model=dict(model="unit", effort=""))
+    skill = dict(name="data", sha256="a" * 64, instructions="", fields="")
+    return json.loads(planner._prompt(body, skill, Files({}, {}, {}, {}), {}, None))["instruction"]

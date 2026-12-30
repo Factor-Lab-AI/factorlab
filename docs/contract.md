@@ -7,7 +7,7 @@
 - Python 3.11 及以上的 macOS 和 Linux 本地文件系统，单机单写，依赖 POSIX 文件锁。开发使用 uv、Hatchling、Node 22.12+、pnpm 10.15.1 和两个工程锁。分发 factorlab-framework 的纯 Python wheel，导入名为 factorlab。基础包不加载训练库、Web 或股票池。研究和 Studio 按 extras 安装。生产静态文件随 wheel 交付，用户无需前端工具链。
 - skills/factorlab-init 的命令为 python3 -I scripts/create.py TARGET [--name NAME] [--wheel WHEEL] [--offline]。适用于可用 Python 3.11+、uv、Git 的本地机器。安装本地带摘要的构建，业务仓声明确切框架版本。支持全新末级目录和现有空目录。拒绝符号链接、非空目标、已有 Git 仓及其工作树下的目录和并发占用。相同命令再次运行时也安全拒绝，不更新、不覆盖。原目录和隐藏文件保留。环境、Git 或合成首验失败要回滚自己的新建内容，进程硬终止可留下隔离临时目录，后续拒绝覆盖。零提交，无远程。不向索引写入任何文件。
 - 新项目包含 factorlab.toml、pyproject.toml、依赖锁、README.md、AGENTS.md、可执行的 start.sh、.gitignore、production/、factors/、models/、strategies/、configs/ 和 tests/。artifacts/、缓存、私有账户、数据库、权重、切片和凭据默认不跟踪。框架源码、前端源码、真实数据和机器路径不进入模板。项目升级由使用者明确替换锁定版本，历史产物不覆盖。
-- factorlab 与 python -m factorlab 等价。--help、--version，init TARGET、check、run、verify、studio、logs。项目按 --project DIR 指定，默认只取工作目录，不向上搜索。check 校验本地插件和参数，run 运行完整研究并回放，verify 校验精确版本及依赖，studio 仅在指定项目已有成功运行时启动回环服务。logs 只读分析项目应用日志，筛选方式见 `factorlab logs --help`。CLI 成功输出 JSON（帮助、版本与长期运行的服务除外），失败输出脱敏错误码到 stderr，运行失败退出 1，参数语法错误退出 2。验证旧运行用 verify --run ID。根以外的文件不作为自动回退。
+- factorlab 与 python -m factorlab 等价。--help、--version，init TARGET、check、run、verify、studio、logs、`collect <source_id>`。项目按 --project DIR 指定，默认只取工作目录，不向上搜索。check 校验本地插件和参数，run 运行完整研究并回放，verify 校验精确版本及依赖，studio 仅在指定项目已有成功运行时启动回环服务。logs 只读分析项目应用日志，筛选方式见 `factorlab logs --help`。CLI 成功输出 JSON（帮助、版本与长期运行的服务除外），失败输出脱敏错误码到 stderr，运行失败退出 1，参数语法错误退出 2。验证旧运行用 verify --run ID。根以外的文件不作为自动回退。
 
 新项目的根目录脚本 `./start.sh [--port N]` 使用项目自身环境，从任意目录启动同源 Web 与 API。默认仅监听 127.0.0.1:8131。脚本不安装依赖、不创建运行、不改环境开关。仅 CLI 初始化的骨架须先安装依赖并完成首次运行。
 
@@ -48,7 +48,7 @@
 ## 项目运行和 Studio
 
 - 完整运行标识绑定框架版本与安装包内容摘要、Python 实现与完整版本、依赖锁在当前环境生效的发行包版本、插件和配置内容、业务输入。缺失依赖报 DEPENDENCY_MISSING，版本漂移报 DEPENDENCY_MISMATCH。历史 verify 使用原运行回执中的环境绑定，不加载当前业务插件或业务依赖锁。每次先在项目临时目录运行，通过后切换 artifacts/current.json。artifacts/runs/<id>/ 内保存 receipt.json、published/、slices/ 和内部工作状态。相同绑定只验证复用，变动生成新版本，不覆盖原版。损坏、错版本、错绑定、缺输入和插件异常均不切换已有成功引用。错误只保留稳定码，不回显插件原文。
-- Studio 提供同源 /studio/、/api/session、/api/artifacts、/api/trace 和 /api/studio 下的 options、plans、jobs、books、templates、profiles、channels、team、teams、models/retry、records、events、preferences、hypotheses、diagnostics。只为当前项目、当前运行开放已核对的发布目录。队列、授权和账户按项目及运行隔离，可复用配置和偏好按项目保存，禁止自由 SQL、脚本、SQL 文件路径、外部数据挂载和真实交易。来源、Host、会话、CSRF、JSON 类型和 1 MiB 写入上限必须校验。
+- Studio 提供同源 /studio/、/api/session、/api/artifacts、/api/trace 和 /api/studio 下的 options、plans、jobs、books、templates、profiles、channels、team、teams、models/retry、records、events、preferences、hypotheses、diagnostics、production。只为当前项目、当前运行开放已核对的发布目录。队列、授权和账户按项目及运行隔离，可复用配置和偏好按项目保存，禁止自由 SQL、自由脚本上传、脚本导入与执行、SQL 文件路径、外部数据挂载和真实交易。来源、Host、会话、CSRF、JSON 类型和 1 MiB 写入上限必须校验。
 - 任务按 L2/L3/L4 独立执行，可选择登记的插件或按受控假设生成并确认登记新插件，只能使用已声明的参数，结果固定上游版本，参数非法先拒绝。Studio 在打开或恢复私有状态前先取得当前运行的单写锁，保持到服务与后台任务退出。账户支持启动、暂停、恢复、停止，写入幂等键限定资源和请求摘要，控制带预期修订号。事件流支持按序恢复。进程重启不重复已完成事件或候选。模型对接只经受控结构化交接，不默认外发。
 - 验收使用两份互不依赖的业务仓、单库与多库合成用例，逐笔对照回放与账户。离散值、键、掩码与顺序相同，浮点绝对容差 1e-12。合成首验规模为数十个日频事件和数只证券；本机预算为单次计算 120 秒、峰值常驻内存 1 GiB、单次业务产物 100 MiB、本地首屏只读请求 5 秒，依赖安装、构建和覆盖率插桩另计。不外推真实市场规模。
 
@@ -89,13 +89,52 @@ Studio 使用与 API 同源的 Vue 静态资源，保留工作台、数据中心
 | --- | --- |
 | `GET /api/studio/production` | 当前 run_id、原始行情 base、已选 current、共享 revision、登记版本、独立采集定义 sources、内置规则、宿主调用开关、Skill 身份和摘要。 |
 | `GET /api/studio/production/<sha>` | 核对后的样本、字段和计数、受控生产模块、产物大小和摘要、检查与提示。原有业务脚本只展示重建示意。 |
-| `GET /api/studio/production/sources/<source_id>` | 从当前运行读取已保存的受控采集定义，按脚本摘要核对后提供预览。 |
+| `GET /api/studio/production/sources/<source_id>` | 只读核对当前运行的来源定义、脚本摘要与采集结果，提供预览及适用的项目命令。 |
 | `GET /api/studio/production/table` | 指定 release_sha256、table，分页 page、page_size，沿用可见表限制。 |
 | `POST /api/studio/production` | 相同来源、会话、CSRF、JSON、1 MiB 和命令键规则。generate 绑定 run_id、revision、mode、release、source、message、files、model、confirm_calls 和 prior。cancel 绑定 run_id 与原命令 target。save 绑定 run_id、revision、draft_id、digest 和显式 confirm。 |
 
-新建可省略路由 release。以 `mode=new` 和 `source=auto` 发送独立来源时允许空 release，不接受附件。独立合成行情返回 ready，发布带 independent=true 标识。修改或基于该快照复制的版本保留独立属性，保存只增加版本，不改原选择。研究窗口不满足时保留 RESEARCH_WINDOW_UNMET 警告，独立来源以 independent 替代研究窗口检查。外部数据源仅接受已明确请求且参数精确匹配的 yfinance 日线定义，返回 source_ready 和包含 draft_id、digest、source_id、spec、script、script_sha256、collected=false 的 preview。显式 save_source 复用 save 的确认字段，按会话、运行、修订、Skill 及草稿摘要复核，只存受控参数和脚本摘要。该操作不联网、不执行脚本、不发布行情。幂等重放不重复登记。
+新建可省略路由 release。以 `mode=new` 和 `source=auto` 发送独立来源时允许空 release，不接受附件。独立合成行情返回 ready，发布带 independent=true 标识。修改或基于该快照复制的版本保留独立属性，保存只增加版本，不改原选择。研究窗口不满足时保留 RESEARCH_WINDOW_UNMET 警告，独立来源以 independent 替代研究窗口检查。旧版 `spec` 仅接受已明确请求且参数精确匹配的 yfinance 日线定义，返回 source_ready 和包含 draft_id、digest、source_id、spec、script、script_sha256、collected=false 的 preview。显式 save_source 复用 save 的确认字段，按会话、运行、修订、Skill 及草稿摘要复核，新采集方案按下述项目协议保存。该操作不联网、不执行脚本、不发布行情。幂等重放不重复登记。
 
-模型请求使用当前通道和强度版本，仅允许结构化配方、受控来源定义或澄清问题。单层完整 JSON 围栏可省略语言标签，内容按原协议严格校验。解析和字段失败分别返回 CHANNEL_OUTPUT_PARSE_FAILED 和 CHANNEL_OUTPUT_SCHEMA_INVALID，传输层无效输出仍可返回 CHANNEL_OUTPUT_INVALID，不留原文，不自动重试。发送至模型的请求包含本轮输入和页面标示的元数据，附件内容和原始行情行留在本机。重复命令以资源、命令键、请求摘要及会话校验，调用前持久登记，未知调用不自动重放。草稿按会话隔离，保留在本进程最近 16 份内。服务重启、来源失效或其他操作抢先保存需要重新生成。草稿与清单核验通过后先以原子重命名放入不可变目录，版本登记、L1 选择与保存回执在同一事务生效。没有登记的目录不可见。
+受控来源回包应只含外层 `source`，内层为 `provider`、`symbol`、`days`、`unit`、`interval`；仅在服务端已绑定受控请求且严格解析后的裸五字段与已绑定值逐项原样相等（`days` 为整数，其他四项为字符串）时，才等价包装并沿用原校验，由本地模板生成待确认草稿。
+
+Studio 按本轮操作选择规划指令。只读咨询、主动要求先询问或市场时区不明时只接受单一 question。明确操作按来源请求配方、受控定义或采集方案。已选行情的精确版本在本地绑定，规划提示仅按本地核验的可用操作引导复制、追加或修改，不附加身份、路径或数据行。CSV 的字段映射与原始内容在本地处理。澄清文本中明确的并列业务术语及本轮声明的公开字段组合可转为顿号分隔，仍通过全部隐私校验。问题不构成预览或保存授权。问题在任何转写前拒绝控制字符、格式控制符、行段分隔符及危险混排。已绑定的原样复制、导入只接受 rebuild=true；CSV 允许所需字段映射。本轮明确的追加和延迟须精确匹配操作与数量，可附等义的 rebuild=true，不接受额外修改或仅重建。仅在当前行情或 CSV 明确要求调整收盘可知时间且未指定分钟数时，模型可单独提议 delay_minutes（整数 0–1440），不附带其他配方字段，仍需另行确认保存。错参在生成预览前以 CHANNEL_OUTPUT_SCHEMA_INVALID 拒绝。
+
+模型请求逐轮确认，绑定当前通道和强度版本。除下述采集方案外，仅允许结构化配方、受控来源定义或澄清问题，禁止返回代码。授权被拒时零调用。单层完整 JSON 围栏可省略语言标签，内容按原协议严格校验。解析和字段失败分别返回 CHANNEL_OUTPUT_PARSE_FAILED 和 CHANNEL_OUTPUT_SCHEMA_INVALID，传输层无效输出仍可返回 CHANNEL_OUTPUT_INVALID，不留原文，不自动重试。发送至模型的请求包含本轮输入和页面标示的元数据，附件内容、原始数据、密钥和个人路径不得发送。重复命令以资源、命令键、请求摘要及会话校验，调用前持久登记，未知调用不自动重放。草稿按会话隔离，保留在本进程最近 16 份内。服务重启、来源失效或其他操作抢先保存需要重新生成。行情发布草稿与清单核验通过后先以原子重命名放入不可变目录，版本登记、L1 选择与保存回执在同一事务生效。没有登记的目录不可见。
+
+### 普通业务项目的采集脚本
+
+**生成。** 仅在普通项目新建来源且用户明确要求采集时，模型可返回版本化 `collector` 方案。来源、意图或输出约束不清时先澄清。允许用户授权的任意来源和业务计算，不按供应商名单筛选，不换源、不猜参数，兼容模板不得覆盖明确选择。yfinance 日线仍精确匹配参数，限 1 至 365 天，越界澄清，此限制不扩展至其他来源。“近十天”按纽约今天之前十个完整自然日计算，“最近十个交易日”须取最近十个有有效数据的不同交易日。
+
+**协议 v1。** 仅在上述新建外部采集语境解码，成功对象仅为 `{"kind":"collector","spec":{…},"code":"…"}`。严格 JSON 拒绝额外键、重复键、非有限数和布尔冒充数值。`spec` 必须且只能包含下表字段，规范化后至多 16,384 字节。未规定处沿用已有更严格限制。
+
+| 字段 | 约束 |
+| --- | --- |
+| `version` | 整数 1 |
+| `title`、`provider`、`description` | 去除首尾空白后分别为 1–120、1–80、1–1,000 个字符 |
+| `dependencies` | 至多 16 个发行包名，可用 `==` 固定版本。包名按 PEP 503 规范化后不得重复，即使指定的版本不同。每项 1–100 个 ASCII 字符，完整匹配 `[A-Za-z0-9][A-Za-z0-9._-]*(?:==[A-Za-z0-9][A-Za-z0-9._+-]*)?`，拒绝 URL、路径、选项及 shell 字符 |
+| `table`、`columns` | 表名及 1–64 个有序列声明，如 `{"name":"day","type":"TEXT"}`。类型限 `INTEGER`、`REAL`、`TEXT`。表名和列名匹配 `[A-Za-z_][A-Za-z0-9_]{0,62}`，拒绝 `sqlite_` 前缀及忽略大小写后重名 |
+| `keys`、`time_column` | 主键由 1 至列数个互异列名组成。时间列为 TEXT 列名或 `null`。列引用大小写须精确一致 |
+| `expected_rows` | 1–100,000 的整数或 `null` |
+
+`code` 为无 BOM 的 UTF-8，拒绝 NUL，CRLF 和 CR 转 LF，末尾 LF 归一为一个，保留语义空格。规范化后非空且至多 65,536 字节。校验 Python 3.11+ 语法与结构，入口为同步 `def collect():`，顶层不得有执行副作用，保存不导入。拒绝歧义字段、非法控制字符与内嵌密钥。标题和声明只作数据，命令仅插入十六进制来源 ID。新预览、保存和事务登记时，若模块级函数在运行期直接读取仅在同级函数内局部导入且没有可见全局绑定的名称，拒绝为 INVALID_SCRIPT，Studio 生成端沿用 CHANNEL_OUTPUT_SCHEMA_INVALID。检查不解析动态绑定，不保证脚本可运行。旧登记按原规范验真，保留脚本及失败记录。
+
+**身份。** `canonical(x) = json.dumps(x, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")`，列表保序，无尾换行。`script_sha256 = sha256(规范化脚本字节).hexdigest()`，`source_id = sha256(canonical({"spec": 规范化spec, "script_sha256": script_sha256})).hexdigest()`。版本变化生成新 ID。项目与原运行归属由登记库校验，脚本不得自报。
+
+**保存。** Studio 展示完整源码、来源、联网需求和依赖，确认后由服务端按 ID 派生 `production/collectors/<source_id>/collect.py`。独立 Agent 调用 `factorlab.production.save_collector(project, spec, code) -> str` 取得 ID，无需 Studio、下载或手工注册。`project` 为业务根 Path，绑定项目已验证的当前运行。Studio 复用该接口并核对绑定。两入口均不改插件注册或覆盖原生产脚本。逐级拒绝链接、路径穿越和异常文件类型，目标须为普通文件。同内容幂等复用，异内容冲突拒绝。旧 yfinance 定义保留原 ID、模板摘要与下载能力，读取不写入，显式转存才登记项目脚本摘要与原定义的绑定。Web 仅按绑定草稿确认保存或按旧定义转存，不接受自选路径、自由脚本或命令，不导入执行、不装依赖、不访问市场、不发布采集结果或切换研究输入。
+
+**Studio 跨存储提交。** 框架内部从 `factorlab.production.collectors` 导入事务端口。在 `with collector_database(project, run_id, registry._db) as db:` 内先执行 `db.execute("BEGIN IMMEDIATE")`，再调用 `stage_collector(project, spec, code, run_id=run_id, tx=db)`。仅接受当前上下文中的原连接。上下文在打开前后、暂存时及交还工厂提交活动事务前核对运行绑定和 `artifacts/state/<run_id>/studio.sqlite` 的设备号及 inode，开启事务前仅对本连接禁用缓存溢写。核心在原事务内写入自有表 `collector_visibility`，由工厂退出时提交或回滚，调用方不得提前提交。锁冲突返回 `COLLECTION_BUSY`。调用方在同一事务提交映射、修订和命令回执。返回已验真的详情及仅供补偿的 `stage_id`；已发布同源复用时该值为 `None`。摘要响应和命令回执不包含脚本原文或补偿令牌。独立读连接确认该来源的绑定标记已提交后，列表、详情、本地采集和分页才可见。直接保存的来源不要求 Studio 库。
+
+事务失败时，调用方先回滚并关闭连接，再用本次返回值调用 `discard_staged_collector(project, pin, *, run_id, stage_id)`。仅在确认未提交且归属和文件身份仍匹配时清理本次暂存并返回 `True`。已提交、无令牌、锁冲突、文件替换或状态不明时保留不能确认归属的材料并返回 `False`。标记插入失败时端口按文件归属补偿，保留原有脚本和登记。崩溃遗留的未提交暂存不可见；缺失脚本仅在持有写锁、原回执验真、无历史及发布标记时按同一来源原字节恢复。原样重试会重新验真并换发令牌；独立保存遇到活动写事务返回 `COLLECTION_BUSY`，事务结束后可重试。
+
+**本地运行。** Studio 和 CLI 帮助给出项目根命令 `.venv/bin/python -I -m factorlab collect <source_id>`，项目选择沿用 `--project DIR`。只接受合法来源 ID。用户须先审阅源码、显式安装项目依赖并授权所需访问。框架在运行前核对当前解释器中已安装的发行包及显式固定的版本，不自动安装依赖。脚本作为受信任的本地代码以用户权限运行，可联网和访问本地资源，框架不提供安全沙箱。执行前复核实际项目根、运行、来源 ID、声明清单及摘要，仅执行已核对的字节，不再按路径重读执行。脚本的 `__file__` 指向已绑定的项目脚本绝对路径。脚本须在声明的时间上限内运行，框架在退出时清理本次采集的进程组。
+
+**输出。** `collect()` 返回含 1–100,000 条字典记录的 Python 内置 `list` 或 `tuple`，不接受生成器或流式迭代器。列集合与声明完全一致，主键非空且唯一。INTEGER 为有符号 64 位整数（int64）。REAL 仅接受有限浮点数和可用二进制双精度精确表示的整数。整数转换有精度损失时必须拒绝，不得静默舍入。例如，`2^53` 可接受，`2^53+1` 必须拒绝。两种类型均拒绝布尔值。TEXT 不含 NUL，每值至多 4,096 个 UTF-8 字节。仅非键且非时间列可为 `null`。原始记录序列的规范 JSON 至多 32 MiB。SQLite 读回时按声明验证值和类型，不按转换后的 JSON 长度重新计限。数据库与清单合计至多 100 MiB。`expected_rows` 非空时行数须完全相等。指定时间列时全列统一使用合法的 `YYYY-MM-DD` 或 UTC RFC 3339 的 Z 格式，报告实际最小值与最大值。按来源声明核对覆盖，不猜测供应商日历，不把休市日视作缺失。时限与资源沿用项目限制。
+
+**结果与恢复。** 框架按来源和内容版本在 `artifacts/state/<run>/production/` 下隔离保存 SQLite 快照和 manifest。暂存验真后原子落盘、事务登记。同源仅一个写者，并发者收到冲突，崩溃释放锁。相同结果幂等复用，不同结果保留历史。半成品和未登记目录不可见，可安全重试。采集中仍可读取此前完整快照。脚本失败、依赖缺失、格式或标识符非法、空或部分结果、数量、区间或键不符、非有限值、超限及损坏均不得记为成功。失败保留上次完好版本，记录时间、脱敏错误码和处理提示，不回显异常原文、凭据或路径。
+
+本地错误分类为 `INVALID_SPEC`、`INVALID_SCRIPT`、`SOURCE_CONFLICT`、`SOURCE_NOT_FOUND`、`SOURCE_INTEGRITY`、`COLLECTION_BUSY`、`COLLECTION_FAILED`、`INVALID_OUTPUT`、`INCOMPLETE_OUTPUT`、`ARTIFACT_INTEGRITY`。沿用已有同义码须事先记录映射。
+
+**可见性。** 列表和详情按项目、运行、来源、脚本及内容核验登记与实物，损坏拒读，不能仅凭目录或状态位判为已采集。刷新或重启后可查最新尝试和上次有效版本、时间、表与文件、行数、实际覆盖、摘要、有限分页或样本、完整性及失败信息。分页只读已验真的公开表，从第 1 页起，每页 1–100 行，超页返回空结果。字段数和总行数须与声明及已核验内容一致。采集结果须另经 L1 静态校验与发布才能用于研究。采集不修改 `artifacts/current.json`、历史研究产物或 `/api/artifacts` 的可见范围。
 
 ### Studio L2–L4 假设与插件
 
@@ -134,3 +173,13 @@ Studio 使用与 API 同源的 Vue 静态资源，保留工作台、数据中心
 - `team/check` 只做静态检查。显式 `team/probe` 及用户确认的合成试调 `team/test` 在普通项目中默认可用。环境变量未设置或为 `1` 时允许调用，`FACTORLAB_ENABLE_MODEL_CALLS=0`、空串或意外值会禁用并返回 `MODEL_CALLS_DISABLED`。内置演示始终禁用。数据、研究与模拟对话都在输入框下提供可展开的本轮发送范围，点击发送或按 Enter 仅授权当轮生成，离线为 false，不代替试调、保存或启动的独立确认。保存配置和模板不会触发推理。幂等试调写入回执后至多发出一次请求。
 - `jobs/start` 继续支持原脚本搜索与单一人工配置。团队研究用 `design` 版本 2、模式 `explore`，显式传入五个角色的脚本、人工或配置 ID，调用总上限和可选角色上限。只要存在自动角色，启动还需宿主开关与本次顶层 `confirm_calls: true`。模板与默认分工不继承授权。服务关闭调用时不能通过旧配置、恢复或重试绕行。已确认的启动请求在重启后按命令、回执与实际配置摘要恢复。兼容服务固定端点，自动 CLI 任务还绑定原生程序或宿主适配的版本摘要。转交 Orca 必须明确指定本机专用工作区与已授权身份。每次交接仅发起一次启动，回复不确定时转人工。
 - 负责人、研究员、算法、审查依次处理候选，复盘从第二个候选起在前。确认启动后，后续模型可接收筛选过的假设及当前候选的负责人、复盘方向，每项限 500 字。受控提议只允许当前插件声明的可选参数，固定参数不可改。评估始终由脚本执行。详情按任务返回角色、配置版本和脱敏调用账本。未知结果不自动重发。显式 `models/retry` 绑定任务修订、交接和上次调用，失败也计入上限。人工接管保留原记录。
+
+### 旧来源定义恢复
+
+普通项目从已核对的旧版 0.1.0 wheel（SHA-256 为 `7b120ff04441cf00809d8a8f9cd877f6a14fe86df5b88f035cf6cc228502543e`）升级时，可按[项目升级步骤](projects.md#停服恢复一条旧来源定义)显式恢复一条 yfinance 日线定义。此操作没有 Web 入口。源和目标须在同一实际项目根，分别停服。升级前使用旧安装解释器执行可信新源码的 `factorlab/production/restore_source.py --prepare [--project DIR]`，只为当时已验证的当前运行生成见证，操作者须独立留存在项目外。每项含旧运行、来源 ID、五字段定义、脚本摘要、见证和可复制的预览命令。见证按版本绑定根路径与设备及 inode、项目、旧运行回执、环境与 wheel pin、旧库身份和内容、来源行与受控模板。它能校验相对于可信留存值的连续性，不能认证留存前的历史或抵御控制本机及留存值的攻击者。
+
+换装后必须正常建立并验证新的当前运行，初始化 Studio 后关闭。运行 `.venv/bin/python -I -m factorlab.production.restore_source --from-run OLD --source-id ID --proof PROOF [--project DIR]` 只读预览。确认时须追加预览给出的 `--confirm --target TARGET`，绑定当前运行、目标库和修订。旧侧只核验已登记的回执、不可变文件清单、状态绑定与旧来源表，不加载旧代码或查询旧行情。仅允许原样的 `provider=yfinance`、`interval=1d`、合法 symbol、整数 days（1–365）与 unit（calendar 或 sessions），用同版受控模板核对来源 ID 和原脚本摘要。确认只在当前库事务登记定义和回执，按生产共享修订号去重。重放同一确认返回已登记结果。未确认零业务写入。旧库、研究、脚本、账户和授权均不迁移。转存项目脚本仍需另行确认。
+
+成功返回 JSON。语法错误退出 2，校验、冲突或锁失败退出 1。仅支持完整、静止且无 SQLite 副文件的普通库，旧库限 64 MiB、回滚日志格式。缺少升级前见证、根或旧库被替换、来源不符、预览过期均拒绝，不自动修正或切换运行。
+
+升级前准备输出中的 `from_run`、`source_id`、`proof` 分别对应 `--from-run`、`--source-id`、`--proof`。确认的 `--target` 取自当前预览返回的完整确认命令。旧库在只读内存副本中执行 SQLite 全库完整性检查，仅接受唯一一条 `ok`。确认在同一事务中登记来源和回执，写完回执后、提交前复核旧来源见证、当前运行、目标状态绑定、库文件身份和锁，失配全部回滚。硬中断后若有副文件，保留原库及全部副文件，按[停服恢复步骤](projects.md#停服恢复一条旧来源定义)核查，禁止手工删除。

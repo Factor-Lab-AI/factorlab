@@ -8,6 +8,7 @@ import type { Options } from './overview'
 import { readReleases, layerMeta, version, type Release } from './studio/releases'
 import GuideButton from './studio/GuideButton.vue'
 import SourceLibrary from './production/SourceLibrary.vue'
+import CollectorPanel from './production/CollectorPanel.vue'
 import { t } from './studio/i18n'
 import {
   addedReleaseParent,
@@ -117,7 +118,8 @@ function openProduce(mode:'new'|'edit'){
       </div>
     </header>
     <SourceLibrary v-if="production.data.value?.sources?.length && !production.isError.value"
-      :run-id="production.data.value.run_id" :sources="production.data.value.sources" />
+      :run-id="production.data.value.run_id" :revision="production.data.value.revision" :sources="production.data.value.sources" />
+    <CollectorPanel v-if="production.data.value && !production.isError.value" />
     <section class="panel stack">
       <div class="headline">
         <h2>{{t('版本与血缘','Versions & lineage')}}</h2>
