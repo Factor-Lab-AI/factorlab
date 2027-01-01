@@ -107,11 +107,11 @@ uv sync --frozen --all-extras --no-install-project
 uv sync --frozen --all-extras
 ```
 
-本地交付为 `dist/factorlab_framework-0.1.0-py3-none-any.whl` 和同名 `.whl.sha256`。热缓存构建用 `python3 -I scripts/build.py --offline`。只发布给可信使用者，分发 Skill 时带上整个技能目录，另附这两个文件。Digest 用于复核完整性，来源信任由分发渠道保证。
+本地交付为构建输出的 `dist/factorlab_framework-<版本>-py3-none-any.whl` 和同名 `.whl.sha256`。热缓存构建用 `python3 -I scripts/build.py --offline`。只发布给可信使用者，分发 Skill 时带上整个技能目录，另附这两个文件。Digest 用于复核完整性，来源信任由分发渠道保证。
 
 ### 验证
 
-凡涉及 Skill 的需求，包括接入已有 Skill，都须通过实际入口调用真实 Agent 验收。仅修改 Skill 及其配套测试、说明时，按[受影响 Skill 的新旧用例清单](docs/qa/tdd.md#skill-变更的用例范围)验收，无需运行下方的全量测试。框架开发的完整验证命令如下。
+按交付目标验证改动及受影响的调用路径，pytest 和 Vitest 可指定测试文件。涉及 Skill 时按[用例范围](docs/qa/tdd.md#skill-变更的用例范围)从实际入口调用真实 Agent。需要全量验证时，在框架根运行以下命令。
 
 ```sh
 uv lock --check
@@ -122,7 +122,7 @@ frontend/node_modules/.bin/vitest run --root frontend --coverage
 
 交付测试会在临时目录离线重建和安装 wheel，使用本机浏览器。首次可先运行一次常规构建以填充依赖缓存。已有兼容浏览器时可设置 `FL6_CHROMIUM_EXECUTABLE` 指向其可执行文件。开发依赖与工具链见 [pyproject.toml](pyproject.toml) 和 [frontend/package.json](frontend/package.json)。
 
-每次更新都应执行标准构建和演示检查。[内置演示浏览器验收](tests/delivery/test_demo_browser.py)从本次安装启动 Studio，核对页面刷新、模型配置、外部调用关闭和脚本研究。只复验这条路径可运行 `.venv/bin/python -m pytest -q tests/delivery/test_demo_browser.py`。浏览器测试使用独立临时端口，不接触你正在使用的演示记录。
+交付安装包或影响框架运行、安装、Studio 或演示行为时执行[标准构建与演示验收](docs/contract.md#标准构建与演示验收)。[浏览器测试](tests/delivery/test_demo_browser.py)在独立临时端口核对页面刷新、模型配置、外部调用关闭和脚本研究，不接触正在使用的演示记录。
 
 框架开发使用[测试证据工具](docs/qa/tdd.md)记录每次行为变更的失败断言、实现和回归。记录留在框架仓的 `var/qa/`，业务仓无需维护这套工具。
 
