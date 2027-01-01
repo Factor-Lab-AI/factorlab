@@ -40,10 +40,12 @@ def test_source_release_includes_the_locked_rebuild_entry_point(tmp_path):
     assert {"demo/factorlab.toml", "demo/pyproject.toml", "demo/requirements.lock",
             "demo/production/prices.py", "demo/factors/drift.py", "demo/models/regression.py",
             "demo/strategies/leaders.py", "demo/configs/research.toml", "demo/configs/replay.toml",
-            "demo/tests/test_project.py", "demo/README.md"} <= paths
+            "demo/tests/test_project.py", "demo/README.md",
+            "demo/start.sh", "demo/update-framework.sh"} <= paths
     assert not any(path.startswith(("demo/artifacts/", "demo/.venv/", "demo/.factorlab/",
                                     "demo/.git/", "demo/.env", "demo/var/")) for path in paths)
-    assert not any(path.startswith(("var/", "frontend/node_modules/", ".venv/")) for path in paths)
+    assert not any(path.startswith(("var/", ".venv/", ".factorlab/", "artifacts/",
+                                    "frontend/node_modules/")) for path in paths)
 
 
 def site(bundle, assets=True):

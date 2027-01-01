@@ -43,7 +43,7 @@ include = [
   "uv.lock", "README.md", "demo/README.md", "demo/AGENTS.md", "demo/.gitignore",
   "demo/factorlab.toml", "demo/pyproject.toml", "demo/requirements.lock", "demo/configs/*.toml",
   "demo/production/*.py", "demo/factors/*.py", "demo/models/*.py", "demo/strategies/*.py",
-  "demo/tests/*.py",
+  "demo/tests/*.py", "demo/start.sh", "demo/update-framework.sh",
 ]
 
 [tool.pytest.ini_options]

@@ -30,9 +30,10 @@ SKILL_RESOURCES = {
 
 def demo_files(directory: Path) -> list[Path]:
     """Only these business inputs belong in a demo installation."""
+    scripts = [directory / name for name in ("start.sh", "update-framework.sh")]
     files = [directory / name for name in (
         "factorlab.toml", "pyproject.toml", "requirements.lock", "README.md", "AGENTS.md",
-    )]
+    )] + scripts
     for layer in ("configs", "production", "factors", "models", "strategies", "tests"):
         folder = directory / layer
         if folder.is_symlink() or not folder.is_dir():
@@ -40,7 +41,18 @@ def demo_files(directory: Path) -> list[Path]:
         files += sorted(folder.glob("*.toml" if layer == "configs" else "*.py"))
     if directory.is_symlink() or any(p.is_symlink() or not p.is_file() for p in files):
         raise SystemExit("DEMO_INVALID_SOURCE")
+    if any((p.stat().st_mode & 0o111) == 0 for p in scripts):
+        raise SystemExit("DEMO_INVALID_SOURCE")
     return files
+
+
+def copy_demo(source: Path, project: Path) -> None:
+    """Copy validated demo inputs and keep executable script permissions."""
+    for item in demo_files(source):
+        dest = project / item.relative_to(source)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(item.read_bytes())
+        dest.chmod(item.stat().st_mode & 0o777)
 
 
 def runtime_env(home: Path) -> dict[str, str]:
@@ -89,10 +101,7 @@ def validate(root: Path, project: Path, wheel: Path, offline: bool) -> dict:
     """Install the candidate and run the checked-in sample, outside the source tree."""
     source = root / "demo"
     project.mkdir()
-    for item in demo_files(source):
-        dest = project / item.relative_to(source)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(item.read_bytes())
+    copy_demo(source, project)
     if (project / "requirements.lock").read_bytes() != (root / "factorlab/starter/requirements.lock.in").read_bytes():
         raise SystemExit("DEMO_LOCK_MISMATCH")
     home = project.parent / "demo-home"

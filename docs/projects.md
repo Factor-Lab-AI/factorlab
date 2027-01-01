@@ -6,6 +6,8 @@
 
 使用 factorlab-init 建仓后，在根目录执行 `./start.sh` 就可启动同源后台和 Web，默认地址为 `http://127.0.0.1:8131/studio/`。脚本总是从自身目录读取项目和 `.venv`，无需先激活环境。从其他目录启动可以用 `"/path/to/my lab/start.sh" --port 8147`。按 Ctrl+C 停止。端口占用时更换端口即可，脚本不会终止已有进程。仅用 `factorlab init` 创建的骨架同样包含脚本，需要先按新仓 README 安装依赖并完成首次运行。
 
+根目录同时提供可执行的 `./update-framework.sh` 用于框架升级：停服后运行 `./update-framework.sh --wheel PATH [--offline]`，只接受本地 wheel 与同目录 `<wheel>.sha256` 摘要（摘要是完整性核对，不是签名），拒绝同版本或降级，自动备份到 `.factorlab/backups/` 并在失败时回滚。`./update-framework.sh --help` 可直接查看中文用法（不依赖项目文件、`.venv` 或 Python）。脚本按自身目录定位项目根，可从任意 cwd 用绝对或相对路径调用，相对 `--wheel` 按调用者当前 cwd 解析为绝对路径。升级后先运行 `.venv/bin/factorlab check`，确认后再自行运行 `.venv/bin/factorlab run`，然后可继续用 `./start.sh` 启动 Studio；脚本不改模型开关，也不自动运行。历史运行需使用备份中的旧环境和旧 wheel 核对。详见[产物、恢复与升级](#产物恢复与升级)。
+
 普通项目默认允许模型调用。查看模型和保存配置不触发调用。外部模型对话中可先「查看范围」，点击发送或按 Enter 只授权本轮。试调和启动自动研究仍需另外确认。禁止调用时可设 `FACTORLAB_ENABLE_MODEL_CALLS=0` 启动项目。内置 demo 不开放真实模型。
 
 每个项目有独立的 `factorlab.toml`。`project_id` 是建仓时生成的标识，保留它才能继续核对已有的运行和账本。新研究项目用 Skill 新建，随后只复制需要复用的业务源码和配置。不要在两个运行中的项目之间共享可写目录。
@@ -93,7 +95,9 @@ artifacts/
 
 同一项目的相同输入只复用核验通过的版本。重新执行生产者用于确认输入摘要。发布中断后可用原配置再次 `run`，只接受有发布记录且摘要匹配的完成目录。无法确认的目录保留原状。备份时先停止 Studio 与写入，保留项目源码、锁、可信 wheel 及摘要、`current.json`、`preferences/` 和所需的完整运行与状态目录。[诊断日志](diagnostics.md)按 100 MB 或 7 天滚动清除，不用于重建偏好、账户或授权。单个 `artifact.sqlite` 和 `manifest.json` 可单独读取，但全链核验和续跑需要相应祖先。
 
-使用 `factorlab-init` 的项目由 `pyproject.toml`、`requirements.lock` 和 `framework-wheel.sha256` 锁定，wheel 保存在本地忽略的 `.factorlab/`。新环境按业务仓 README 重建。升级时在单独环境核对新版本、wheel、依赖锁与插件协议，保留旧环境和快照。跨框架版本的历史校验应使用原来的 wheel。不要在已有仓重跑初始化命令。
+使用 `factorlab-init` 的项目由 `pyproject.toml`、`requirements.lock` 和 `framework-wheel.sha256` 锁定，wheel 保存在本地忽略的 `.factorlab/`。新环境按业务仓 README 重建。不要在已有仓重跑初始化命令。
+
+升级框架时先停止 Studio 和所有写入进程，在项目根运行 `./update-framework.sh --wheel PATH [--offline]`。脚本只接受本地 wheel 与同目录的 `<wheel>.sha256` 摘要文件并核对两者一致（摘要是完整性校验，不是签名），拒绝同版本或降级，只允许严格升版；升级前自动备份到 `.factorlab/backups/`（含旧环境与旧 wheel），失败会回滚，修复问题后可再次运行。成功后先按业务仓 README 运行 `.venv/bin/factorlab check`，再由使用者自行执行 `.venv/bin/factorlab run` 生成新的运行，之后可用 `./start.sh` 启动 Studio；脚本不修改模型调用开关，也不自动运行。当前项目环境中的框架版本过旧、不支持自动升级（无法导入 `factorlab.update_framework`）时，按业务仓 README 的“新环境恢复”手动换装已核对的新 wheel；该手动步骤与脚本等价，同样先停服、保留旧环境和快照、核对新版本、wheel、依赖锁与插件协议。跨框架版本的历史校验必须使用备份中的旧环境和旧 wheel，不要用升级后的环境验证旧运行。
 
 | 错误码 | 处理 |
 | --- | --- |
@@ -118,7 +122,7 @@ artifacts/
    .venv/bin/python -I /path/to/framework/factorlab/production/restore_source.py --prepare
    ```
 
-2. 在同一项目按业务仓 README 的新环境恢复方法换装已核对的新 wheel，同步更新 `.factorlab/` 内的包、`framework-wheel.sha256`、版本声明和适用的依赖锁，保留旧环境备份。确认业务代码和输入可信，再运行以下命令。新运行独立保存，旧运行继续按原框架验证。打开 Studio 初始化新状态库，随后按 Ctrl+C 关闭。
+2. 在同一项目停服后用 `./update-framework.sh --wheel PATH [--offline]` 换装已核对的新 wheel：脚本只接受本地 wheel 与同目录 `<wheel>.sha256` 摘要，拒绝同版本或降级，升级前自动备份旧环境与旧 wheel 到 `.factorlab/backups/`，失败会回滚，修复后可再次运行。若当前环境过旧、不支持自动升级，则按业务仓 README 的“新环境恢复”手动换装（与脚本等价：同步更新 `.factorlab/` 内的包、`framework-wheel.sha256`、版本声明和适用的依赖锁），并保留旧环境备份。确认业务代码和输入可信，再运行以下命令。新运行独立保存；历史运行和旧来源见证必须使用备份中的旧环境和旧 wheel 核对，旧运行继续按原框架验证，不要用升级后的环境验证旧运行。打开 Studio 初始化新状态库，随后按 Ctrl+C 关闭。
 
    ```sh
    .venv/bin/python -I -m factorlab check

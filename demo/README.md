@@ -22,8 +22,9 @@ python3 -I scripts/demo.py --port 8131
 
 每次标准构建都在源码外用候选 wheel 安装新的干净副本，先跑研究、回放、校验、Studio 和本目录的 [回归测试](tests/test_project.py)。失败保留上一版。成功后更新 `var/demo/current.json`，已启动的演示会核对新版本并切换，刷新浏览器即可。仅编辑源文件不会启动构建。
 
-- `demo/` 只维护配置、插件、依赖声明和测试，无嵌套 Git。不要把旧独立仓的虚拟环境、历史记录、状态或密钥迁移到这里。
-- `var/demo/releases/<release>/` 保存已验运行副本。同一版本重复构建保留本地记录。不同版本独立保存任务、模型配置和模拟账户。查阅旧记录时可用 `python3 -I scripts/demo.py --release <完整版本摘要> --port 8147`，不改变当前版本。
+- `demo/` 只维护配置、插件、依赖声明、测试和可执行的 `start.sh`、`update-framework.sh`，无嵌套 Git。两个脚本与 `factorlab/starter/` 模板逐字一致，参与演示源码摘要，安装副本保留 0755 权限。不要把旧独立仓的虚拟环境、历史记录、状态或密钥迁移到这里。
+- `var/demo/releases/<release>/` 保存已验运行副本，副本同样包含上述两个脚本并绑定对应摘要。禁止原地修改任何冻结发布（包括其中脚本、配置、状态和虚拟环境）。同一版本重复构建保留本地记录。不同版本独立保存任务、模型配置和模拟账户。查阅旧记录时可用 `python3 -I scripts/demo.py --release <完整版本摘要> --port 8147`，不改变当前版本。
+- 需要试用 `update-framework.sh` 升级时，先把可写的已验副本复制到 `var/demo/releases/` 之外，或通过标准构建重建演示；升级只在另复制/重建的可写副本中进行，不改变当前发布链、`var/demo/current.json` 或既有冻结副本。升级后先运行 `.venv/bin/factorlab check`，再自行运行 `.venv/bin/factorlab run`，然后可用 `./start.sh` 启动。
 - 默认 pytest 会在临时端口运行实际浏览器检查。若需复查单个副本，先停止占用该副本的 Studio，进入对应的运行目录，再执行 `.venv/bin/python -I -B -m unittest discover -s tests`。
 
 普通研究项目继续在主工程外使用 [factorlab-init](../skills/factorlab-init/SKILL.md) 建仓。详见[更新与恢复约定](../docs/contract.md#内置演示)。

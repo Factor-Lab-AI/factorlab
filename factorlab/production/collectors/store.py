@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from factorlab import runs
 
 from .schema import CollectorError, _validated_script, canonical, digest, preview_collector, require
+from factorlab.locks import project_lock
 
 MAX_RECEIPT_BYTES = 8 << 20
 INTEGRITY = "SOURCE_INTEGRITY"
@@ -190,7 +191,7 @@ def directory(parent, *names, create=False):
 def context(project, run_id):
     require(isinstance(project, Path), INTEGRITY)
     root = project.absolute()
-    with boundary(), directory(None, *root.parts) as fd, run_context(root, fd, run_id) as ctx:
+    with project_lock(root, busy="COLLECTION_BUSY", error=CollectorError), boundary(), directory(None, *root.parts) as fd, run_context(root, fd, run_id) as ctx:
         yield ctx
 
 

@@ -28,6 +28,20 @@
 
 内置演示项目始终禁止真实模型调用，即使设置 `FACTORLAB_ENABLE_MODEL_CALLS=1` 也不会放行。`./start.sh` 不会设置、改写或删除该变量，会将其原样透传给 Studio。
 
+## 更新框架
+
+升级前先停止 Studio 和所有写入进程（停服）。项目根目录的 `./update-framework.sh` 使用本地 wheel 升级框架，只接受 `--wheel PATH`、`--offline` 和 `--help`：
+
+    ./update-framework.sh --wheel /path/to/factorlab_framework-0.2.0-py3-none-any.whl
+    ./update-framework.sh --wheel /path/to/factorlab_framework-0.2.0-py3-none-any.whl --offline
+    ./update-framework.sh --help
+
+`--help` 直接向 stdout 打印中文用法，不依赖项目文件、`.venv` 或 Python。脚本按自身目录定位项目根，可从任意 cwd 用绝对或相对路径调用（项目路径含空格或中文也可以），且不会改变调用者的工作目录；相对 `--wheel` 路径按调用者当前 cwd 解析为绝对路径。仅支持上述选项，`--wheel=PATH`、`--project`、重复参数、位置参数、`--`、`-h` 以及 `--help` 附带其它参数都按用法错误拒绝并退出 2；操作失败以中文错误退出 1，成功退出 0。成功信息写到 stdout，错误写到 stderr。脚本不会设置、改写、删除或读取 `FACTORLAB_*` 环境变量，环境原样透传。
+
+脚本只接受本地 wheel 及同目录的 `<wheel>.sha256` 摘要文件，并核对两者一致；摘要只用于核对文件完整性，不是签名，请从可信渠道取得 wheel 与摘要。升级只允许严格升版，同版本或降级会被拒绝。升级前自动备份到项目内 `.factorlab/backups/`（保留旧环境与旧 wheel）；升级失败会回滚，修复问题后可直接再次运行脚本恢复。
+
+升级成功后先运行 `.venv/bin/factorlab check` 核对项目与插件；确认无误后再由你自行执行 `.venv/bin/factorlab run` 生成新的运行，然后可用 `./start.sh` 启动 Studio。脚本不会修改模型调用开关，也不会自动执行 `factorlab run`。历史运行需使用备份中的旧环境和旧 wheel 核对，不要用升级后的环境验证旧运行。如果当前项目环境中的框架版本过旧、无法导入 `factorlab.update_framework`，脚本会提示当前项目环境中的框架版本不支持自动升级且不写入任何文件；此时按“新环境恢复”手动换装已核对的新 wheel，步骤与脚本等价。
+
 ## 如何换成自己的研究
 
 1. 修改 production/prices.py 中的来源与校准规则。确保开盘、收盘、披露和可知时刻有明确时区，缺失保留为空。
@@ -51,4 +65,4 @@
     uv pip check --python .venv/bin/python
     .venv/bin/factorlab check
 
-升级前保存原来的锁、wheel 和环境。不要用初始化命令覆盖现有项目。模型状态仅使用 JSON。历史版本需用创建时的框架核对。
+升级优先使用“更新框架”一节的 `./update-framework.sh`；以下手动换装步骤与脚本等价，也用于当前环境不支持自动升级或需要手动恢复时。升级前保存原来的锁、wheel 和环境。不要用初始化命令覆盖现有项目。模型状态仅使用 JSON。历史版本需用创建时的框架核对。

@@ -46,7 +46,8 @@ def test_skill_description_and_runner():
     doc = (SKILL / "SKILL.md").read_text()
     front = yaml.safe_load(doc.split("---")[1])
     assert front["name"] == "factorlab-init" and "FactorLab" in front["description"]
-    assert ("scripts/create.py" in doc and "start.sh" in doc and "--port" in doc
+    assert ("scripts/create.py" in doc and "start.sh" in doc and "update-framework.sh" in doc
+            and "--port" in doc and "--wheel" in doc
             and "新环境恢复" in doc and "FACTORLAB_ENABLE_MODEL_CALLS" in doc)
     assert "TODO" not in doc and "/Users/" not in doc
     interface = yaml.safe_load((SKILL / "agents/openai.yaml").read_text())["interface"]
@@ -68,20 +69,23 @@ def test_skill_builds_a_new_repository_and_never_overwrites(wheel, tmp_path, exi
     assert {p.name for p in root.iterdir()} >= {
         ".git", ".venv", ".gitignore", ".factorlab", "README.md", "AGENTS.md", "configs", "tests",
         "factorlab.toml", "pyproject.toml", "production", "factors", "models", "strategies",
-        "artifacts", "start.sh"}
-    launcher = root / "start.sh"
-    assert launcher.is_file() and launcher.stat().st_mode & 0o777 == 0o755
-    assert "FACTORLAB_ENABLE_MODEL_CALLS" not in launcher.read_text()
+        "artifacts", "start.sh", "update-framework.sh"}
+    for name in ("start.sh", "update-framework.sh"):
+        script = root / name
+        assert script.is_file() and script.stat().st_mode & 0o777 == 0o755, name
+        assert "FACTORLAB_ENABLE_MODEL_CALLS" not in script.read_text(), name
     assert git(root, "remote") == git(root, "ls-files") == ""
     assert git(root, "rev-list", "--all", "--count").strip() == "0"
     status = git(root, "status", "--short", "--untracked-files=all")
     assert "artifacts/" not in status and "?? start.sh" in status.splitlines()
+    assert "?? update-framework.sh" in status.splitlines()
     for filename in [".venv/local", ".factorlab/secret", "weights.pt", "book.sqlite-wal", ".env",
                      "artifacts/plan/receipt.json", "data/quotes", "model.joblib", "x.parquet"]:
         assert git(root, "check-ignore", filename).strip() == filename
-    ignored = subprocess.run(
-        ["git", "--no-optional-locks", "-C", str(root), "check-ignore", "-q", "start.sh"])
-    assert ignored.returncode == 1
+    for name in ("start.sh", "update-framework.sh"):
+        ignored = subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(root), "check-ignore", "-q", name])
+        assert ignored.returncode == 1, name
     pyproject = tomllib.loads((root / "pyproject.toml").read_text())
     assert pyproject["project"]["dependencies"] == [f"factorlab-framework[research,studio]=={__version__}"]
     def local(*args):
@@ -92,11 +96,12 @@ def test_skill_builds_a_new_repository_and_never_overwrites(wheel, tmp_path, exi
     assert json.loads(local(cli, "verify"))["run_id"] == result["run_id"]
     assert json.loads(local(py, "-I", "-m", "factorlab", "run"))["run_id"] == result["run_id"]
     local(py, "-I", "-m", "unittest", "discover", "-s", "tests")
-    launcher_bytes = launcher.read_bytes()
+    script_bytes = {name: (root / name).read_bytes()
+                    for name in ("start.sh", "update-framework.sh")}
     before = snapshot(root)
     assert command(root, *args) == {"error": "TARGET_NOT_EMPTY"}
     assert snapshot(root) == before
-    assert launcher.read_bytes() == launcher_bytes
+    assert {name: (root / name).read_bytes() for name in script_bytes} == script_bytes
 
 
 def test_bad_wheel_and_invalid_arguments_do_not_initialize(wheel, tmp_path):

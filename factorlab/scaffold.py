@@ -18,7 +18,7 @@ _FILES = (
     "factorlab.toml", "pyproject.toml", "requirements.lock", "README.md", "AGENTS.md",
     "gitignore", "production/prices.py", "factors/drift.py", "models/regression.py",
     "strategies/leaders.py", "configs/research.toml", "configs/replay.toml",
-    "tests/test_project.py", "start.sh",
+    "tests/test_project.py", "start.sh", "update-framework.sh",
 )
 
 
@@ -48,7 +48,7 @@ def _render(stage: Path, name: str) -> None:
         path.parent.mkdir(exist_ok=True, parents=True)
         content = root.joinpath(*(item + ".in").split("/")).read_text(encoding="utf-8")
         path.write_text(content.replace("@NAME@", name).replace("@VERSION@", __version__).replace("@ID@", identity), encoding="utf-8")
-        if item == "start.sh":
+        if item in ("start.sh", "update-framework.sh"):
             path.chmod(0o755)
 
 

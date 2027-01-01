@@ -18,6 +18,7 @@ from factorlab import diagnostics
 from factorlab.diagnostics.studio import StudioDiagnostics
 from factorlab.jobs.registry import Registry, check_parameters, digest
 from factorlab.jobs.studio import Jobs
+from factorlab.locks import project_lock
 from factorlab.project import Project, load_project, safe
 from factorlab.public_errors import public_code
 from factorlab.runs import Run, verify
@@ -316,9 +317,10 @@ def project_app(root: Path, *, dist: Path | None = None):
 
 @contextmanager
 def _owned_app(root: Path, dist: Path | None = None):
-    run = verify(root)
-    with _owner(root.resolve(), run):
-        yield _compose(root, run, dist)
+    with project_lock(root, busy="STUDIO_BUSY"):
+        run = verify(root)
+        with _owner(root.resolve(), run):
+            yield _compose(root, run, dist)
 
 
 def _compose(root: Path, run: Run, dist: Path | None):
