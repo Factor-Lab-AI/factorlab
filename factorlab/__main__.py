@@ -31,7 +31,7 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     init = commands.add_parser(
         "init", help="create a Git project in an empty directory",
-        description="Create the project skeleton and start.sh. Install the project .venv "
+        description="Create the project skeleton, start.sh and update-framework.sh. Install the project .venv "
                     "and run the first study before starting Studio, or use factorlab-init to do both.",
     )
     init.add_argument("target", type=Path)

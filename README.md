@@ -41,7 +41,7 @@ cd "$HOME/my-lab"
 ./start.sh
 ```
 
-根目录的启动脚本使用本项目的环境同时提供 API 和 Web。也可以从其他目录运行 `"$HOME/my-lab/start.sh" --port 8147`。默认端口为 8131，按终端打印的地址打开 [本地 Studio](http://127.0.0.1:8131/studio/)，按 Ctrl+C 停止。使用支持 Skill 的助手时，可直接说「`$factorlab-init` 在 ~/my-lab 新建业务仓并跑完合成首验」。完整操作见 [factorlab-init](skills/factorlab-init/SKILL.md)。
+根目录的启动脚本使用本项目的环境同时提供 API 和 Web。也可以从其他目录运行 `"$HOME/my-lab/start.sh" --port 8147`。默认端口为 8131，按终端打印的地址打开 [本地 Studio](http://127.0.0.1:8131/studio/)，按 Ctrl+C 停止。新仓根目录还提供可执行的 `update-framework.sh`：停服后运行 `./update-framework.sh --wheel /path/to/factorlab_framework-0.2.0-py3-none-any.whl [--offline]` 即可用本地 wheel 升级框架。它只接受本地 wheel 与同目录 `<wheel>.sha256` 摘要（摘要用于完整性核对，不是签名），拒绝同版本或降级，升级前自动备份到 `.factorlab/backups/` 并在失败时回滚；脚本不修改模型调用开关，也不会自动运行。成功后先执行 `.venv/bin/factorlab check`，再自行执行 `.venv/bin/factorlab run`，之后可用 `./start.sh` 启动 Studio；历史运行需用备份中的旧环境和旧 wheel 核对。`./update-framework.sh --help` 可查看中文用法（不依赖项目文件或 Python）。使用支持 Skill 的助手时，可直接说「`$factorlab-init` 在 ~/my-lab 新建业务仓并跑完合成首验」。完整操作见 [factorlab-init](skills/factorlab-init/SKILL.md)。
 
 - 目标可不存在或是空目录，父目录必须存在且位于已有 Git 工作树之外。工具拒绝已有内容、符号链接和并发占用，重跑不会覆盖用户文件。
 - 工具核对本地 wheel 和摘要，创建零提交、无远端的 Git 仓及独立虚拟环境，锁定运行依赖。默认只从包索引获取带哈希的依赖。业务运行无需 Node 或框架源码。
@@ -86,6 +86,7 @@ python3 -I skills/factorlab-studio/scripts/verify_project.py "$HOME/my-lab" \
 | `.venv/bin/factorlab run` | 生产数据、计算因子、训练模型、评估策略、保存回放。输入相同会核验并复用 |
 | `.venv/bin/factorlab verify --run ID` | 核对指定历史运行的文件、发布摘要和依赖关系。省略 `--run ID` 核对当前运行 |
 | `./start.sh --port 8131` 或 `.venv/bin/factorlab studio --port 8131` | 仅在本机回环地址提供当前项目的研究、追溯和模拟账户 |
+| `./update-framework.sh --wheel PATH [--offline]` | 停服后用本地 wheel 及其同目录 `<wheel>.sha256` 摘要严格升版；拒绝同版/降级，自动备份到 `.factorlab/backups/` 并在失败时回滚，不改模型开关也不自动运行 |
 | `.venv/bin/factorlab logs --level ERROR --since 24h` | 只读汇总本项目最近一天的失效事件，可用 `--trace-id` 追溯请求 |
 | `.venv/bin/python -I -m factorlab collect <source_id> [--project DIR]` | 在用户显式确认后，本地运行已登记的采集脚本（受信任本地代码、非沙箱），刷新该来源的行情快照。采集不发布研究输入，仅更新可查询的采集结果 |
 | `.venv/bin/python -m unittest discover -s tests` | 运行生成项目的合成回归 |

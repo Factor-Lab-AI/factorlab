@@ -100,3 +100,39 @@ def test_concurrent_create_one_winner(tmp_path):
     assert sorted(p.returncode for p in results) == [0,1,1]
     assert (target/"factorlab.toml").exists()
     assert list(tmp_path.iterdir()) == [target]
+
+
+def test_renders_both_executable_entry_scripts(tmp_path):
+    target = tmp_path / "双脚本 项目"
+    result = init(target, "--name", "dual-scripts")
+    assert result.returncode == 0 and not result.stderr, result.stderr
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=target, text=True, capture_output=True)
+
+    status = git("status", "--short", "--untracked-files=all").stdout.splitlines()
+    for name in ("start.sh", "update-framework.sh"):
+        script = target / name
+        assert script.is_file(), name
+        assert script.stat().st_mode & 0o777 == 0o755, name
+        text = script.read_text(encoding="utf-8")
+        assert text.startswith("#!/bin/sh\n"), name
+        assert not any(token in text for token in ("@NAME@", "@VERSION@", "@ID@")), name
+        assert "FACTORLAB_ENABLE_MODEL_CALLS" not in text, name
+        assert git("check-ignore", name).returncode != 0, name
+        assert f"?? {name}" in status, name
+    template = Path(factorlab.__file__).resolve().parent / "starter/update-framework.sh.in"
+    assert (target / "update-framework.sh").read_bytes() == template.read_bytes()
+    before = files(target)
+    modes = {name: (target / name).stat().st_mode for name in ("start.sh", "update-framework.sh")}
+    repeated = init(target, "--name", "dual-scripts")
+    assert repeated.returncode == 1
+    assert json.loads(repeated.stderr) == {"error": "TARGET_NOT_EMPTY"}
+    assert files(target) == before
+    assert {name: (target / name).stat().st_mode for name in modes} == modes
+
+
+def test_init_help_mentions_both_entry_scripts():
+    result = subprocess.run([sys.executable, "-B", "-m", "factorlab", "init", "--help"],
+                            capture_output=True, text=True)
+    assert result.returncode == 0 and "start.sh" in result.stdout and "update-framework.sh" in result.stdout

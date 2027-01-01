@@ -14,6 +14,7 @@ from contextlib import ExitStack, closing, contextmanager
 from pathlib import Path
 
 from factorlab import project, runs
+from factorlab.locks import project_lock
 from factorlab.production.authoring import yfinance_source
 from factorlab.six.authoring import ledger, sources
 
@@ -85,34 +86,35 @@ def database(root, run, *, writing=False):
 
 @contextmanager
 def locked(root, old=None):
-    base = project.safe(root, "artifacts")
-    with ExitStack() as stack:
-        held = {}
+    with project_lock(root, busy="RESTORE_REJECTED"):
+        base = project.safe(root, "artifacts")
+        with ExitStack() as stack:
+            held = {}
 
-        def lock(name):
-            path = base / name
-            regular(path)
-            handle = stack.enter_context(path.open("rb"))
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            def lock(name):
+                path = base / name
+                regular(path)
+                handle = stack.enter_context(path.open("rb"))
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
-            held[path] = handle
+                held[path] = handle
 
-        def check_locks():
-            for path, handle in held.items():
-                require(os.path.samestat(os.fstat(handle.fileno()), regular(path)))
+            def check_locks():
+                for path, handle in held.items():
+                    require(os.path.samestat(os.fstat(handle.fileno()), regular(path)))
 
-        lock("run.lock")
-        regular(base / "current.json")
-        current = runs.verify(root)
-        _installed(root, current)
-        key = current.summary["run_id"]
-        if old and not project.safe(base, "state", key, "studio.sqlite").exists():
-            raise InitializationRequired
-        for run_key in sorted({key, old} - {None}):
-            lock(f".studio-{run_key}.lock")
-        current.check_current(root)
-        check_locks()
-        yield current, check_locks
+            lock("run.lock")
+            regular(base / "current.json")
+            current = runs.verify(root)
+            _installed(root, current)
+            key = current.summary["run_id"]
+            if old and not project.safe(base, "state", key, "studio.sqlite").exists():
+                raise InitializationRequired
+            for run_key in sorted({key, old} - {None}):
+                lock(f".studio-{run_key}.lock")
+            current.check_current(root)
+            check_locks()
+            yield current, check_locks
 
 
 def checked(row):

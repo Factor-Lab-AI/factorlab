@@ -15,6 +15,7 @@ from pathlib import Path
 
 from . import __version__, environment
 from .io.artifacts import describe
+from .locks import project_lock
 from .project import Project, digest, identity, safe
 from .scaffold import ProjectError
 
@@ -224,13 +225,14 @@ def _run(project: Project, artifacts: Path) -> Run:
 
 
 def execute(project: Project) -> Run:
-    project.check_files()
-    environment.check(project.runtime)
-    artifacts = safe(project.root, "artifacts")
-    artifacts.mkdir(exist_ok=True)
-    with safe(artifacts, "run.lock").open("ab") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise ProjectError("RUN_BUSY") from None
-        return _run(project, artifacts)
+    with project_lock(project.root, busy="RUN_BUSY"):
+        project.check_files()
+        environment.check(project.runtime)
+        artifacts = safe(project.root, "artifacts")
+        artifacts.mkdir(exist_ok=True)
+        with safe(artifacts, "run.lock").open("ab") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ProjectError("RUN_BUSY") from None
+            return _run(project, artifacts)

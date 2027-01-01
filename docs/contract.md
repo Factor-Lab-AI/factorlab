@@ -6,10 +6,12 @@
 
 - Python 3.11 及以上的 macOS 和 Linux 本地文件系统，单机单写，依赖 POSIX 文件锁。开发使用 uv、Hatchling、Node 22.12+、pnpm 10.15.1 和两个工程锁。分发 factorlab-framework 的纯 Python wheel，导入名为 factorlab。基础包不加载训练库、Web 或股票池。研究和 Studio 按 extras 安装。生产静态文件随 wheel 交付，用户无需前端工具链。
 - skills/factorlab-init 的命令为 python3 -I scripts/create.py TARGET [--name NAME] [--wheel WHEEL] [--offline]。适用于可用 Python 3.11+、uv、Git 的本地机器。安装本地带摘要的构建，业务仓声明确切框架版本。支持全新末级目录和现有空目录。拒绝符号链接、非空目标、已有 Git 仓及其工作树下的目录和并发占用。相同命令再次运行时也安全拒绝，不更新、不覆盖。原目录和隐藏文件保留。环境、Git 或合成首验失败要回滚自己的新建内容，进程硬终止可留下隔离临时目录，后续拒绝覆盖。零提交，无远程。不向索引写入任何文件。
-- 新项目包含 factorlab.toml、pyproject.toml、依赖锁、README.md、AGENTS.md、可执行的 start.sh、.gitignore、production/、factors/、models/、strategies/、configs/ 和 tests/。artifacts/、缓存、私有账户、数据库、权重、切片和凭据默认不跟踪。框架源码、前端源码、真实数据和机器路径不进入模板。项目升级由使用者明确替换锁定版本，历史产物不覆盖。
+- 新项目包含 factorlab.toml、pyproject.toml、依赖锁、README.md、AGENTS.md、可执行的 start.sh 与 update-framework.sh、.gitignore、production/、factors/、models/、strategies/、configs/ 和 tests/。artifacts/、缓存、私有账户、数据库、权重、切片和凭据默认不跟踪。框架源码、前端源码、真实数据和机器路径不进入模板。项目升级由使用者明确替换锁定版本，历史产物不覆盖。
 - factorlab 与 python -m factorlab 等价。--help、--version，init TARGET、check、run、verify、studio、logs、`collect <source_id>`。项目按 --project DIR 指定，默认只取工作目录，不向上搜索。check 校验本地插件和参数，run 运行完整研究并回放，verify 校验精确版本及依赖，studio 仅在指定项目已有成功运行时启动回环服务。logs 只读分析项目应用日志，筛选方式见 `factorlab logs --help`。CLI 成功输出 JSON（帮助、版本与长期运行的服务除外），失败输出脱敏错误码到 stderr，运行失败退出 1，参数语法错误退出 2。验证旧运行用 verify --run ID。根以外的文件不作为自动回退。
 
-新项目的根目录脚本 `./start.sh [--port N]` 使用项目自身环境，从任意目录启动同源 Web 与 API。默认仅监听 127.0.0.1:8131。脚本不安装依赖、不创建运行、不改环境开关。仅 CLI 初始化的骨架须先安装依赖并完成首次运行。
+新项目的根目录脚本 `./start.sh [--port N]` 与 `./update-framework.sh --wheel PATH [--offline]` 均为 POSIX `/bin/sh`、权限 0755、未被忽略且可被 Git 跟踪；生成仓不改 Git 索引、不提交、无远程。`./start.sh [--port N]` 使用项目自身环境，从任意目录启动同源 Web 与 API。默认仅监听 127.0.0.1:8131。脚本不安装依赖、不创建运行、不改环境开关。仅 CLI 初始化的骨架须先安装依赖并完成首次运行。
+
+`./update-framework.sh` 是升级薄入口，`./update-framework.sh --help` 不依赖项目文件、`.venv` 或 Python，直接向 stdout 打印中文用法并退出 0。参数严格仅接受 `--wheel PATH`、`--offline` 与 `--help`；`--wheel=PATH`、`--project`、重复参数、位置参数、`--`、`-h` 以及 `--help` 附带其它参数均按用法错误拒绝，以中文写 stderr 并退出 2。操作失败以中文脱敏消息写 stderr 并退出 1；成功信息写 stdout，成功退出 0。脚本按自身路径定位项目根并解析符号链接，支持任意 cwd、绝对或相对脚本路径及含空格或中文的路径；相对 `--wheel` 按调用者当前 cwd 转为绝对路径后再传给 Python；不改变子进程 cwd，不设置、改写、删除或读取任何 `FACTORLAB_*` 环境变量，环境原样透传。转发前做零写入前置检查（不调用全局 Python、uv 或 git）：缺少 `factorlab.toml`、`.venv/bin/python` 不存在或不可执行、无法导入 `factorlab`、`fastapi`、`uvicorn` 时给出中文错误并指引按 README.md 的“新环境恢复”重建，退出 1；无法导入 `factorlab.update_framework` 时提示当前项目环境中的框架版本不支持自动升级并指引按 README.md 手动升级，退出 1，旧版不自举。检查通过后以 `-I -B` 使用项目解释器执行 `factorlab.update_framework --project <项目根> --wheel <绝对路径> [--offline]` 替换当前进程。升级行为由该模块实现：升级前必须停服；只接受本地 wheel 与同目录 `<wheel>.sha256` 摘要文件并核对两者一致（摘要是完整性校验，不是签名，不联网获取 wheel）；拒绝与当前相同版本或降级，只允许严格升版；升级前自动备份到项目内 `.factorlab/backups/`，失败回滚，修复后再次运行可恢复；不修改模型调用开关，也不自动执行 `factorlab run`；升级后先由使用者运行 `.venv/bin/factorlab check`，再自行 `.venv/bin/factorlab run`，之后可用 `./start.sh` 启动。历史运行与旧来源见证须使用备份中的旧环境和旧 wheel 核对。
 
 ## 内置演示
 
@@ -22,6 +24,7 @@
 3. 已验副本按完整摘要保存在 `var/demo/releases/<release>/`。相同输入仍执行干净验证，通过后复核、复用原副本并保留该版本的本地记录。变更使用独立副本。运行标识由框架的业务与环境绑定决定，演示版本同时绑定框架与前端输入、演示源码及实际 wheel。版本变动不会把旧配置、编辑或任务转到新副本。
 4. 成功才替换 `frontend/dist/`、`dist/` 中的候选 wheel 及同名摘要。最后原子更新 `var/demo/current.json`，它与版本目录的 `receipt.json` 一致，包含 `release, project, project_id, run_id, wheel, wheel_sha256, source_sha256, demo_sha256, fills, studio`。替换中途异常会回滚。进程硬退出时，下次构建或启动在持锁后先恢复未完成的替换。当前指针提交后仅回收临时替换文件。工作区锁是本地构建与演示入口的协作锁，其他分发工具仍须核对 wheel 与其摘要。
 5. 验收时执行 `python3 -I scripts/demo.py --check`，校验当前源码、已发布 wheel、已安装包、演示副本和精确的运行回执。用 `uv run pytest tests/delivery/test_demo_browser.py` 在临时端口验证安装版页面与模型管理，并复验受影响入口。若同一候选的测试已覆盖该用例且证据有效，可直接引用。
+6. 演示源码 `demo/` 与 `var/demo/releases/<release>/` 的已验副本同步包含可执行的 `start.sh`、`update-framework.sh`（与 `factorlab/starter/` 模板逐字一致，权限 0755，并进入 `demo_sha256`、`source_sha256` 及安装副本）。缺失、符号链接、非普通文件或不可执行的入口脚本按 `DEMO_INVALID_SOURCE` 拒绝；复制到安装副本时保留 0755 权限。禁止原地修改冻结发布；试验框架升级时须另复制或重建可写副本，`var/demo/releases/`、`var/demo/current.json` 与既有发布链保持不动。
 
 ### 本机运行与回退
 
